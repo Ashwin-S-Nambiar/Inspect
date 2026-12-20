@@ -1,7 +1,8 @@
 ---
 title: Microdose
-dek: "The frontend of an AI creative studio, where the model does the impressive part. The work around it: flows that refuse a wire that can't work, and an assistant whose runs outlive a dropped connection."
+dek: "The frontend of an AI creative studio, where the model does the impressive part. The work around it: flows that refuse a wire that can't work, an assistant whose runs outlive a dropped connection, and one @-mention grammar shared across web, Mac and iPhone."
 date: 2026-11-22T12:30:00+05:30
+updated: 2026-12-20
 kind: project
 tags: [microdose, react]
 project:
@@ -19,7 +20,7 @@ hero:
 
 <Project /> is an AI creative studio. Creators write a premise, cast their characters once and build a comic, a series or a video page by page, with Micro, the assistant, handing bigger jobs to a team of agents. [Thoughtful Engineering](https://thoughtful.site) builds it for North Bay Ventures, and I've had the frontend since January 2026: the landing, the dashboard, the story, canvas, flow and video editors, a Mac app on Tauri and a SwiftUI iPhone app.
 
-The models make the pictures. Most of my work is everything around a generation: where you are, what is running, what it cost, and what happens when a model or the network has a bad moment. Two parts of that are worth writing down.
+The models make the pictures. Most of my work is everything around a generation: where you are, what is running, what it cost, and what happens when a model or the network has a bad moment. Three parts of that are worth writing down.
 
 ## Wires that know what they carry
 
@@ -50,6 +51,20 @@ const canConnect = useCallback(
 Micro's runs stream their events, and a long one can outlast a train tunnel. When the stream drops, the agent reconnects and asks for events after the last one it saw, so nothing repeats and nothing is lost. If the browser is offline or the tab is hidden, it waits for the network instead of burning retries. Otherwise it backs off a second longer each time, and gives up after five failures in a row.
 
 The team behind Micro is polled rather than streamed: every 4 seconds while it is working, every 10 when idle, and not at all in a hidden tab. If a poll finds a run still active on the server and nothing running here, after a reload or a crash, Micro picks it back up.
+
+## One grammar across three apps
+
+Creators move between a comic on the web, the Tauri Mac wrapper and the SwiftUI iPhone app, and they refer to their own work inside Micro's chat. Rather than inventing a rich-text schema per platform, every reference serializes into the plain message string using the same grammar Flow prompts already spoke:
+
+```ts
+export const MENTION_RE =
+  /@\[([^\]\n]{0,200})\]\((story|edit|flow|canvas|media):([^\s()]{1,240})\)/g;
+
+const validId = (kind: string, id: string) =>
+  (kind === "canvas" ? CANVAS_ID : UUID_ID).test(id);
+```
+
+The client validates ids before rendering interactive chips or opening the shared library picker, drafts stay alive per thread in `localStorage` via `useSyncExternalStore`, and the backend checks ownership and refreshes renamed titles on read. A story mentioned on the phone opens as a real link on the web without a migration layer between them.
 
 ## Rough edges
 
