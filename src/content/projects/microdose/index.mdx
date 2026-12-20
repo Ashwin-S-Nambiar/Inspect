@@ -1,6 +1,6 @@
 ---
 title: Microdose
-dek: "The frontend of an AI creative studio, where the model does the impressive part. The work around it: flows that refuse a wire that can't work, an assistant whose runs outlive a dropped connection, and one @-mention grammar shared across web, Mac and iPhone."
+dek: "The frontend of an AI creative studio, where the model does the impressive part. The work around it: a landing built from the real studio, flows that refuse a wire that can't work, layers that stay editable under an assistant, runs that outlive a dropped connection, and one @-mention grammar shared across web, Mac and iPhone."
 date: 2026-11-22T12:30:00+05:30
 updated: 2026-12-20
 kind: project
@@ -8,7 +8,7 @@ tags: [microdose, react]
 project:
   name: Microdose
   icon: ../../../assets/projects/microdose.svg
-  about: "The frontend of an AI creative studio: stories, canvases and flows, on web, Mac and iPhone."
+  about: "The frontend of an AI creative studio: stories, canvases, flows and video, on web, Mac and iPhone."
   made: 2026, at Thoughtful Engineering
   live: https://studio.microdose.fun
   stack: [React 19, TypeScript, Tailwind CSS 4, Zustand, React Flow, Motion, Tauri, SwiftUI]
@@ -18,9 +18,36 @@ hero:
   alt: "Microdose Studio's home on a desktop: Micro above the question What do you want to make?, a prompt box with shortcuts for a comic, an anime episode, a visual novel, a canvas and a flow, and recent work below"
 ---
 
-<Project /> is an AI creative studio. Creators write a premise, cast their characters once and build a comic, a series or a video page by page, with Micro, the assistant, handing bigger jobs to a team of agents. [Thoughtful Engineering](https://thoughtful.site) builds it for North Bay Ventures, and I've had the frontend since January 2026: the landing, the dashboard, the story, canvas, flow and video editors, a Mac app on Tauri and a SwiftUI iPhone app.
+import Annotated from '../../../components/Annotated.astro';
+import Clip from '../../../components/Clip.astro';
+import canvas from './canvas.webp';
+import flows from './flows.webp';
+import landing from './landing.mp4';
+import landingPoster from './landing.webp';
 
-The models make the pictures. Most of my work is everything around a generation: where you are, what is running, what it cost, and what happens when a model or the network has a bad moment. Three parts of that are worth writing down.
+<Project /> is an AI creative studio. Creators write a premise, cast their characters once and build a comic, a series, a narrated video or an interactive story page by page, with Micro, the assistant, handing bigger jobs to a team of specialists. [Thoughtful Engineering](https://thoughtful.site) builds it for North Bay Ventures, and I've had the frontend since January 2026: the landing, the dashboard, the story, canvas, flow and video editors, a Mac app on Tauri and a SwiftUI iPhone app.
+
+The models make the pictures. Most of my work is everything around a generation: where you are, what is running, what it cost, and what happens when a model or the network has a bad moment.
+
+## The landing, as the studio
+
+Because Microdose spans four different editors, the landing skips generic marketing frames and walks straight through the surfaces you actually work in — starting from the premise, meeting Micro and its specialist team, and stepping through story formats, node pipelines, layered canvas edits and publishing.
+
+<Clip
+  src={landing}
+  poster={landingPoster}
+  length={24.9}
+  label="Microdose's landing page scrolling from Make the whole story, not one good image through Micro's team, story formats, node flows, canvas layers and publishing, then gliding back to the hero"
+  caption="The landing page tour, from hero to publishing and back."
+  cues={[
+    { from: 0.2, to: 2.2, text: 'The hero opens on the premise and painted props' },
+    { from: 4.0, to: 6.0, text: 'Micro and its specialist team working in parallel' },
+    { from: 6.5, to: 8.2, text: 'Story formats, cast consistency and series plans' },
+    { from: 8.8, to: 10.6, text: 'Flows chaining models from prompt to image to video' },
+    { from: 12.0, to: 13.8, text: 'Canvas layers for fixing generated pages by hand' },
+    { from: 15.0, to: 17.5, text: 'From a one-line premise to a published issue' },
+  ]}
+/>
 
 ## Wires that know what they carry
 
@@ -45,6 +72,32 @@ const canConnect = useCallback(
 ```
 
 `createsCycle` walks downstream from the target and refuses the wire if it reaches the source, because a flow that feeds itself never finishes. `mediaCompatible` lets `any` through and otherwise needs the input to accept the medium. Dropping a wire on empty canvas opens the node palette, and the node you pick takes the wire's medium, so it arrives already connected the right way.
+
+<Annotated
+  src={flows}
+  alt="A Microdose flow where one photo of a black cap feeds several image generators, each showing a studio shot from a different angle, with Micro docked on the right"
+  caption="One source photo fanning out through typed ports into parallel studio shots."
+  marks={[
+    { x: 9.8, y: 44.5, w: 9.5, h: 25, note: 'One source photo enters the graph and branches out to parallel generators' },
+    { x: 30.2, y: 30.8, w: 18, h: 36, note: 'Each wire carries a typed medium checked before React Flow allows the connection' },
+    { x: 72.2, y: 7.4, w: 26.8, h: 91, note: 'Micro docks beside the graph to build, explain or run the whole flow' },
+  ]}
+/>
+
+## Layers that stay editable
+
+Generated art is a starting point, not the final bitmap. The canvas keeps every generated image as its own layer beneath real paint layers, masks and text, so hand edits never get flattened away and Micro can draw onto the canvas beside you without overwriting the layers you already touched.
+
+<Annotated
+  src={canvas}
+  alt="The Microdose canvas with a flower meadow painting, brush controls along the top, the layers panel in the middle and Micro's chat docked on the right"
+  caption="Real layers under the assistant, so generated art and hand edits stay separate."
+  marks={[
+    { x: 4.5, y: 6.6, w: 40.2, h: 4.4, note: 'Brush size, opacity, flow and smoothing stay live along one top bar' },
+    { x: 45.3, y: 6.8, w: 26.2, h: 35.5, note: 'Generated art sits as its own layer under paint, masks and text instead of flattening' },
+    { x: 72.2, y: 7.4, w: 26.8, h: 91, note: 'Micro docks on the right and draws live onto the canvas beside you' },
+  ]}
+/>
 
 ## A run that outlives the connection
 
