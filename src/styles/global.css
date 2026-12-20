@@ -20,6 +20,7 @@
   --chip-ink: #f3f3f0;
   --shadow: 0 1px 2px rgb(20 20 19 / 0.04);
   --thumb-edge: rgb(20 20 19 / 0.08);
+  --brand-pen: #6a78f2;
   --sans: var(--font-sans);
   --serif: var(--font-serif);
   --mono: var(--font-mono);
@@ -97,6 +98,7 @@
     --chip-ink: #141413;
     --shadow: none;
     --thumb-edge: rgb(255 255 255 / 0.08);
+    --brand-pen: #9db0ff;
     --astro-code-token-keyword: #fb923c;
     --astro-code-token-string: #5eead4;
     --astro-code-token-string-expression: #5eead4;

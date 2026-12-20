@@ -478,6 +478,33 @@
   box-shadow: 0 0 0 1px var(--thumb-edge);
 }
 
+.plink--wrap {
+  display: inline;
+  white-space: normal;
+}
+
+.plink-lead {
+  white-space: nowrap;
+}
+
+.plink-ic--brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 16px;
+  padding: 2.5px 3px;
+  margin-right: 5px;
+  vertical-align: -3px;
+  background: var(--card);
+  color: var(--strong);
+}
+
+.plink-ic--brand svg {
+  width: 100%;
+  height: auto;
+}
+
 .related {
   margin-top: 56px;
 }

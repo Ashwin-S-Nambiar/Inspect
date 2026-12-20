@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import CodeCard from '../components/CodeCard.astro';
+import CompanyLink from '../components/CompanyLink.astro';
 import Contents from '../components/Contents.astro';
 import Hero from '../components/Hero.astro';
 import ProjectLink from '../components/ProjectLink.astro';
@@ -89,7 +90,12 @@ const links = project && [
       {project && (
         <dl class:list={['facts', { two: !links?.length }]} data-in style="--i:5">
           {section === 'projects' ? (
-            project.made && <div><dt>Made</dt><dd>{project.made}</dd></div>
+            (project.made || project.at) && (
+              <div>
+                <dt>Made</dt>
+                <dd>{project.made}{project.made && project.at && ', at '}{project.at && <a href={project.at.href} rel="noopener">{project.at.name}</a>}</dd>
+              </div>
+            )
           ) : (
             <div><dt>Project</dt><dd>{writeUp ? <a href={href(writeUp)}>{project.name}</a> : project.name}</dd></div>
           )}
@@ -111,7 +117,7 @@ const links = project && [
       )}
     </header>
     <div class="prose" data-in style="--i:6">
-      <Content components={{ pre: CodeCard, Project: ProjectLink }} />
+      <Content components={{ pre: CodeCard, Project: ProjectLink, Company: CompanyLink }} />
     </div>
     {revised && (
       <p class="revised">

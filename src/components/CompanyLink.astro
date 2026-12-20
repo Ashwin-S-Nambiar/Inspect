@@ -1,0 +1,28 @@
+---
+interface Props {
+  name?: string;
+  href?: string;
+  icon?: 'thoughtful';
+}
+
+const at = Astro.locals.project?.at;
+const name = Astro.props.name ?? at?.name;
+const href = Astro.props.href ?? at?.href;
+const icon = Astro.props.icon ?? at?.icon;
+const [lead, ...rest] = (name ?? '').split(' ');
+---
+
+{name && href ? (
+  <a class="plink plink--wrap" href={href} rel="noopener">
+    <span class="plink-lead">{icon === 'thoughtful' && (
+      <span class="plink-ic plink-ic--brand" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 106 64" fill="none" stroke-width="10">
+          <path d="M0 11h37M15 6v48M76 6v48M71 11h25M76 30h17M71 49h25" stroke="currentColor" />
+          <path d="M37 0v54M37 38a11 11 0 0 1 22 0v16" stroke="var(--brand-pen)" />
+        </svg>
+      </span>
+    )}<slot>{lead}</slot></span>{rest.length > 0 && ` ${rest.join(' ')}`}
+  </a>
+) : (
+  <slot>{name}</slot>
+)}

@@ -36,6 +36,13 @@ const posts = defineCollection({
           live: z.url().optional(),
           repo: z.url().optional(),
           made: z.string().optional(),
+          at: z
+            .object({
+              name: z.string(),
+              href: z.url(),
+              icon: z.enum(['thoughtful']).optional(),
+            })
+            .optional(),
           stack: z.array(z.string()).default([]),
         })
         .optional(),
