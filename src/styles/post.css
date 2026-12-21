@@ -483,6 +483,12 @@
   white-space: normal;
 }
 
+.plink-ic--tool {
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: -3px;
+}
+
 .plink-lead {
   white-space: nowrap;
 }

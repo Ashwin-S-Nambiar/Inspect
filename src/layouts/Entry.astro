@@ -5,6 +5,7 @@ import CompanyLink from '../components/CompanyLink.astro';
 import Contents from '../components/Contents.astro';
 import Hero from '../components/Hero.astro';
 import ProjectLink from '../components/ProjectLink.astro';
+import ToolLink from '../components/ToolLink.astro';
 import Related from '../components/Related.astro';
 import cards from '../lib/og-cards.json';
 import Rows from '../components/Rows.astro';
@@ -117,7 +118,7 @@ const links = project && [
       )}
     </header>
     <div class="prose" data-in style="--i:6">
-      <Content components={{ pre: CodeCard, Project: ProjectLink, Company: CompanyLink }} />
+      <Content components={{ pre: CodeCard, Project: ProjectLink, Company: CompanyLink, Tool: ToolLink }} />
     </div>
     {revised && (
       <p class="revised">

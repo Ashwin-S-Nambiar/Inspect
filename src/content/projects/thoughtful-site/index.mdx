@@ -1,0 +1,138 @@
+---
+title: thoughtful.site
+dek: "The studio's site, redesigned in a week as a dark gallery. Underneath: a poster row and a colour shift run on scroll timelines with no script, back and forward that play the same cut as a click, and reloads that never land you beside half-loaded footage."
+date: 2026-12-21T12:30:00+05:30
+kind: project
+tags: [thoughtful-site, css, view-transitions]
+project:
+  name: thoughtful.site
+  icon: ../../../assets/projects/thoughtful-site.svg
+  about: "The studio's site redesigned as a dark gallery, with drifting posters and match cuts."
+  made: "2026"
+  at:
+    name: Thoughtful Engineering
+    href: https://thoughtful.site
+    icon: thoughtful
+  live: https://thoughtful.site
+  stack: [Next.js 16, React 19, Tailwind CSS 4, Motion 14, Lenis]
+thumb: ./thumb.png
+hero:
+  image: ./hero.webp
+  alt: "thoughtful.site's home page in Noir on a desktop: the posters for Loka, Kanha and Microdose drifting across a black page under one line of small header"
+related:
+  - title: "Scroll-driven animations"
+    href: https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations
+    note: "The view timelines behind the poster row and the colour shift"
+  - title: "View Transition API"
+    href: https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API
+    note: "The match cut between pages"
+  - title: "Studio HEED"
+    href: https://studioheed.com
+    note: "One of the two studios Noir is after"
+  - title: "basement.studio"
+    href: https://basement.studio
+    note: "The other"
+---
+
+import Clip from '../../../components/Clip.astro';
+import loader from './loader.mp4';
+import loaderPoster from './loader.webp';
+
+<Project /> is where <Company /> shows what it makes: Loka, Kanha, Microdose, Stack Trek, Ghar and Mimaar. [Yatharth](https://yatharth.ai) put the first version up on 18 November 2026, a landing built around real product footage with work, studio and legal pages.
+
+From the next day I redesigned it: first as a light, poster-led site with a mosaic on /work and a full-screen wipe between pages, then, a week in, as Noir, the dark gallery it is now. The [manifesto](/projects/manifesto/) has a write-up of its own.
+
+## Four directions, then one
+
+Instead of arguing about a direction, I built four of them side by side under `/styles`: Noir, Bloom, Signal and Folio. Each covered home, work, every product and the studio page with its own header, footer, menu, page change, scroll motion and hover states, and a switcher stepped between them while the live site stayed as it was.
+
+Folio went first and Signal the same day, which left Noir and Bloom to polish for another day. Noir shipped on 25 November, after <Tool href="https://studioheed.com">Studio HEED</Tool> and <Tool href="https://basement.studio">basement.studio</Tool>, and the light design went with it.
+
+## A row that drifts without a script
+
+On wide screens the home page's posters sit in a row that slides sideways as you scroll down. There's no scroll listener. The section is as tall as the row is wide, a sticky frame holds the row on screen, and a view timeline animates one registered number from 0 to 1 across the section:
+
+```css
+@property --drift-raw {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.nr-drift-hold {
+  --drift: var(--drift-raw);
+  transition: --drift 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nr-drift-row {
+  transform: translate3d(calc(-1 * var(--drift) * var(--travel)), 0, 0);
+}
+```
+
+The transition on `--drift` is where the weight comes from. The timeline sets the raw number exactly where the scroll is; the row follows it on a 900ms ease, so a flick of the wheel lands and then settles. Below 1024px the same posters are a plain row you swipe, with scroll snap.
+
+## Back and forward get the cut too
+
+Pages change with a match cut on view transitions, and a poster morphs into the top of its own product page. A link click goes through React's `ViewTransition`. Back and forward didn't: Next handles history moves outside a transition, so they swapped at once.
+
+The fix is a small route marker that listens for `popstate` in the capture phase, before Next does, holds the event, starts the view transition on the old page and then replays the same event to Next inside it:
+
+```ts
+event.stopImmediatePropagation();
+const state = event.state;
+document.startViewTransition(
+  () =>
+    new Promise<void>((resolve) => {
+      landed.current = resolve;
+      const replay = new PopStateEvent("popstate", { state }) as Pop;
+      replay.matchCut = true;
+      window.dispatchEvent(replay);
+      window.setTimeout(resolve, 1500);
+    }),
+);
+```
+
+The transition finishes when the new pathname commits, or after 1.5 seconds if it never does. A back swipe that the browser already animates keeps its own animation, and reduced motion skips the cut.
+
+## Reloads start at the top
+
+Every full load plays a short cover that draws the monogram stroke by stroke while a counter runs to 100% beside the studio's name.
+
+<Clip
+  src={loader}
+  poster={loaderPoster}
+  length={4.8}
+  label="thoughtful.site's first-load cover at half speed: the ThE monogram drawn stroke by stroke on black, a counter and the studio's name in the corners, then the cover lifting off the studio page"
+  caption="The first-load cover at half speed."
+  cues={[
+    { from: 0.1, to: 1.8, text: 'The monogram draws one stroke at a time' },
+    { from: 2.5, to: 4.5, text: 'The cover opens on the page, already at the top' },
+  ]}
+/>
+
+That cover is what makes reloads calm. Restoring the scroll halfway down a long page meant landing beside footage that was still loading and a footer halfway through its reveal, so a script in the head sets `history.scrollRestoration` to manual for that one load, scrolls to the top behind the cover and hands restoration back a second after `load`. Back and forward are different: there you want your place, so the page is held on its first frame, with the right ground already painted if you were in a bone stretch, until every image on screen has decoded, or 600ms, whichever comes first. The `<html>` element carries the page's black inline, so even the frame before the stylesheet isn't white.
+
+## Bone without repainting the page
+
+The stretches meant for reading, the habits on home, How it works on a product page, turn the whole page bone. The first version tweened the colours, and a colour every element inherits repaints everything, every frame, which phones and tablets couldn't keep up with on a fast scroll. Now a view timeline only flips a number:
+
+```css
+@keyframes nr-shift {
+  entry 0%,
+  entry 50%,
+  exit 50%,
+  exit 100% {
+    --shift-raw: 0;
+  }
+  entry 50.5%,
+  exit 49.5% {
+    --shift-raw: 1;
+  }
+}
+```
+
+The grounds cross-fade by opacity on the compositor over 800ms, and the ink waits 370ms and then flips in 60, so the text changes colour at the middle of the fade and always reads against what's behind it.
+
+## Rough edges
+
+- **Scroll timelines or nothing.** The drift, the colour shift and the line under each habit sit behind `@supports (animation-timeline: view())`. A browser without scroll-driven animations gets a plain row of posters and a black page.
+- **The history fix leans on Next.** It works because the marker's capture-phase listener runs before Next's and Next accepts a replayed event. If Next changes how it listens, back and forward go back to swapping at once.
+- **A reload always forgets your place.** That's the trade for never landing mid-reveal. Back and forward still remember it.

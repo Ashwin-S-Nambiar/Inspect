@@ -1,0 +1,169 @@
+---
+title: Manifesto
+dek: "One square of paper folded into a paper plane by painted hands as you scroll. Underneath: a fold engine that moves facets instead of a mesh, washi drawn into a canvas, and nine paintings pinned to points on a 3D sheet."
+date: 2026-12-21T12:00:00+05:30
+kind: project
+tags: [manifesto, three-js, webgl]
+project:
+  name: Manifesto
+  icon: ../../../assets/projects/manifesto.svg
+  about: "The studio's manifesto as one square of paper, folded into a plane by painted hands."
+  made: "2026"
+  at:
+    name: Thoughtful Engineering
+    href: https://thoughtful.site
+    icon: thoughtful
+  live: https://thoughtful.site/manifesto
+  stack: [three.js r187, Next.js 16, React 19, Lenis]
+thumb: ./thumb.png
+hero:
+  image: ./hero.webp
+  alt: "The end of the manifesto on a desktop: the finished paper plane over its shadow on a bone page, God's painted hand reaching in from the right, and Made by someone, for someone. That's every tool we make"
+related:
+  - title: "The Creation of Adam"
+    href: https://en.wikipedia.org/wiki/The_Creation_of_Adam
+    note: "The fresco the hands come from"
+  - title: "The Renaissance Edition"
+    href: https://www.shopify.com/editions/winter2026
+    note: "Shopify's Winter '26 Edition, the painted look"
+  - title: "fal.ai sandbox"
+    href: https://fal.ai/sandbox
+    note: "Where every pose was made"
+  - title: "GPT Image 2.6 Sunburst edit"
+    href: https://fal.ai/models/openai/gpt-image-2.6/sunburst/edit
+    note: "The model, with the fresco crop as the reference"
+  - title: "three.js docs"
+    href: https://threejs.org/docs/
+    note: "The renderer, the toon material and the shadow"
+---
+
+import Annotated from '../../../components/Annotated.astro';
+import Clip from '../../../components/Clip.astro';
+import paper from './paper.webp';
+import pinch from './pinch.webp';
+import wing from './wing.mp4';
+import wingPoster from './wing.webp';
+import wipe from './wipe.mp4';
+import wipePoster from './wipe.webp';
+
+<Project /> is the six lines <Company /> stands on, about why a small studio still makes things by hand, told as one square of paper folded into a paper plane while you scroll. [Yatharth](https://yatharth.ai) wrote the lines and shipped the first version on 26 November: a CSS sheet that folded as the page moved.
+
+I rebuilt it in three.js over the next three days. The first pass folded a traditional crane, worked by two amber hands of light. By the 28th the crane was the classic dart and the hands were paintings.
+
+## A fold is a list of rigid moves
+
+The sheet isn't a mesh that bends. It's a list of flat facets. Each fold splits every facet its crease crosses, and from then on each facet has its own matrix: the part that swings rotates about the crease, the rest stays put. Layers are tracked as an order and drawn a hair apart, `0.0012` units per layer, so a flap that lands on the sheet never pokes through it. When a fold turns a flap over, the order flips with it.
+
+The plane is eight of those moves after the sheet settles:
+
+```ts
+flatFold("half", 1, [-1, 0], [1, 0], [0, 0.5], all);
+const keelMoved = flatFold("keel", 1, [-1, -0.5], [1, -0.5], [0, -0.25], all);
+const isFront = (f: Facet) => ancIn(f.id, keelMoved);
+const isBack = (f: Facet) => !isFront(f);
+
+const edgeStart = 1 - 0.5 / Math.tan(PI / 8);
+flatFold("corner", 1, [0.5, -1], [1, -0.5], [1, -1], isFront);
+flatFold("edge", 1, [edgeStart, -1], [1, -0.5], [0.4, -1], isFront);
+```
+
+Each step has a weight, and the weights decide how much scroll it gets: the settle is 2.4, a fold is 1, the turn is 0.9 and the wings are 2.2. Every chapter of the page owns the steps that go with its line, so the paper and the words move at one pace instead of the early chapters racing.
+
+## Washi from a canvas
+
+There is no paper photo. The sheet is drawn once into a 1024px canvas from a seeded random: 460 soft clouds for the formation, 620 long pale fibres, 90 bolder strands, 2,000 short ones, a few flecks and a pass of blurred noise. Everything near an edge is drawn again on the other side, so the canvas tiles without a seam, and it's both the colour and the bump.
+
+<Annotated
+  src={paper}
+  alt="A close-up of the folded paper at three times: a flap's edge lying on the sheet, a long crease, pale fibres and soft shading across the facets"
+  caption="The sheet after its first corner and edge, at 3x."
+  mat="#ecebe6"
+  marks={[
+    { x: 1, y: 5, w: 28, h: 10, note: 'The flap is its own facet, drawn a hair above the sheet in the order it landed' },
+    { x: 35, y: 30, w: 16, h: 14, note: 'A crease darkens in as its fold lands, over about a fifth of a step, then stays' },
+    { x: 46, y: 46, w: 12, h: 20, note: 'Fibres from the canvas, paler than the sheet, with a few bold strands' },
+    { x: 70, y: 28, w: 22, h: 20, note: 'Light in four soft bands from a 128px ramp, not tone mapped' },
+  ]}
+/>
+
+The paper is a toon material with the band ramp as its gradient map and tone mapping off for that one material, so the brightest face sits at bone instead of clipping to white. It's the only thing in the scene that casts a shadow, onto a shadow-only plane under it.
+
+## Painting the hands
+
+The hands are after Michelangelo's [Creation of Adam](https://en.wikipedia.org/wiki/The_Creation_of_Adam), in the painted look of Shopify's <Tool href="https://www.shopify.com/editions/winter2026">Renaissance Edition</Tool>. I cut God's hand from the fresco as a style reference, then made each pose from it in the <Tool href="https://fal.ai/sandbox">fal.ai sandbox</Tool> with <Tool href="https://fal.ai/models/openai/gpt-image-2.6/sunburst/edit">GPT Image 2.6 Sunburst</Tool>'s edit model: a pinch, a flat palm, a grip and a release for the right hand and the left, and God's reach for the end. That's nine paintings, each a WebP with the background cut away.
+
+A painting means nothing to the scene until it has coordinates. Each one carries four numbers measured on the image: where the fingertip is, where the wrist is, where the arm leaves the frame, and how long the arm is in pixels.
+
+<Annotated
+  src={pinch}
+  alt="The right hand's pinch painting: a painted forearm rising from the bottom edge, thumb and finger pinched together at the top left"
+  caption="The pinch, with the points the code places it by."
+  mat="#ecebe6"
+  marks={[
+    { x: 0, y: 15, w: 8, h: 10, note: 'tip: the point that lands on the paper, 30, 214' },
+    { x: 39, y: 31, w: 10, h: 11, note: 'wrist: what two poses share when one hand changes grip, 586, 389' },
+    { x: 66, y: 89, w: 20, h: 11, note: 'exit: where the arm leaves the frame, so it points at a shoulder below the screen' },
+  ]}
+/>
+
+## Pinning a painting to a 3D point
+
+Every frame, each hand has a point on the paper it's working: a corner a thumb's width in, a spot along a crease, the strip it's turning. That point is projected to the screen, and so is a point half a unit beside it, which gives the pixels per unit right there. The painting is scaled so its arm is 0.34 units long at that depth and turned so its tip-to-exit line points at a shoulder below the screen, inside a cone of about 35 degrees:
+
+```ts
+const geom = (name: PoseName) => {
+  const layer = set[name];
+  const art = layer.art;
+  const k = (ARM[art.from] * ppu) / art.arm;
+  const alpha = Math.atan2(art.exit[1] - art.tip[1], art.exit[0] - art.tip[0]);
+  const theta = phi - (layer.mirror ? Math.PI - alpha : alpha);
+  const kx = layer.mirror ? -k : k;
+  const w = art.wrist ?? art.tip;
+  const dx = (w[0] - art.tip[0]) * kx;
+  const dy = (w[1] - art.tip[1]) * k;
+  const c = Math.cos(theta);
+  const n = Math.sin(theta);
+  return { theta, kx, k, wx: dx * c - dy * n, wy: dx * n + dy * c };
+};
+```
+
+A change of grip in the air hangs both paintings from that shared wrist and crossfades between 45% and 55% of the move, with the new pose over the old, so it reads as one hand changing shape. Each hand's shadow is the same painting, black and blurred, placed where the key light would throw that point onto the table, and it fades as the hand rises.
+
+## Touching the paper
+
+Two moments sell the hands being in the room. On the first scroll, the right palm sweeps across the printed line, and the ink goes under it: a mask on the text whose edge follows the palm's projected position and angle.
+
+<Clip
+  src={wipe}
+  poster={wipePoster}
+  length={9.2}
+  label="The manifesto's first scroll at half speed: the right palm sweeps across Intelligence just got cheap and the printed line disappears under it, then both hands go to the corners of the sheet"
+  caption="The first line goes under the palm, at half speed."
+  cues={[
+    { from: 1.6, to: 5.0, text: "The mask's edge follows the palm across the line" },
+    { from: 5.2, to: 8.8, text: 'Then the hands go to the corners they will pinch' },
+  ]}
+/>
+
+The other is the near wing. From the frame the wing passes edge-on to the camera, its outline is projected and cut out of the left hand with an even-odd `clip-path`, so the paper's own edge sweeps over the thumb. The shadows sit in a layer that's never cut.
+
+<Clip
+  src={wing}
+  poster={wingPoster}
+  length={8.7}
+  label="The wing fold, slowed: the right hand pinches the near wing and folds it down over the body while the left hand pins the tail, and the wing's edge passes over the left thumb"
+  caption="The near wing folds over the left hand, slowed."
+  cues={[
+    { from: 0.2, to: 2.8, text: 'The right hand pinches the near wing by its free edge' },
+    { from: 2.8, to: 6.4, text: "The wing's outline is cut from the left hand as it comes down over the thumb" },
+    { from: 6.4, to: 8.4, text: 'The palm presses the near crease flat' },
+  ]}
+/>
+
+At the end, God's hand reaches in from the side and stops a finger's width from the nose. Drag turns the plane, its pitch held between -0.3 and 0.62 radians, a tap flaps the wings, and left alone it eases back: the tilt after 1.2 seconds, the turn after 2.2. Read it again is a view transition cut back to the flat sheet, the same cut the rest of the site uses between pages.
+
+## Rough edges
+
+- **The hands are flat.** They're paintings over the canvas, so the scene's light never touches them, and a painting only ever turns in the plane of the screen.
+- **It's long.** The fold takes about ten screens of scrolling on a laptop, which is the price of giving each line its own folds.
+- **Reduced motion changes the feel.** The fold follows the scroll exactly with no glide, the sheet doesn't drop in, and the hands fade in place instead of rising from below.

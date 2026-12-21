@@ -36,6 +36,7 @@ there are two kinds of post. a **project write-up** is the story of one project:
 - **devices.** the same screen on an iphone, an ipad and a desktop, drawn in css around the screenshot, with the status bar ink picked from the screen's colour.
 - **then and now.** two clips of the same move, side by side under one divider, played in sync, with a slow motion switch. a still version does the same for screenshots.
 - **live demos.** some figures are the real thing, ported to run on the page: an odometer, oklch planes, a revision cloud and a riso press.
+- **links that show where they go.** the project, the studio it was made at and the tools a post names are inline links with their own icon, from the same favicons the related list uses.
 - **code cards and asides.** each code block gets its language and a copy button, built into the html.
 - **a feed.** every post goes out on [rss](https://inspect.ashwin.co.in/rss.xml), and there is a sitemap.
 
@@ -110,6 +111,10 @@ project:
   live: https://tenzies.ashwin.co.in
   repo: https://github.com/Ashwin-S-Nambiar/Tenzies
   stack: [React 19, three.js]
+  at: # optional, the studio it was made at
+    name: Thoughtful Engineering
+    href: https://thoughtful.site
+    icon: thoughtful
 hero:
   image: ./win.webp # the still, or the clip's first frame
   video: ./hero.mp4 # optional, a short muted loop
@@ -133,6 +138,8 @@ then import what the post needs from `src/components`. positions are percentages
 
 <Aside label="A note">It sits in a grey card between paragraphs.</Aside>
 ```
+
+`<Project />`, `<Company />` and `<Tool href="https://fal.ai/sandbox">fal.ai sandbox</Tool>` need no import. the first two link the post's project and studio from its front matter; `Tool` puts the icon from `src/assets/favicons/<hostname>.png` in front of any link.
 
 clips are h.264 mp4 without sound. a mark or cue without `w` and `h` is a numbered badge. a cue without a position follows `track`, a list of `[time, [x, y, w, h]]` keyframes. `python3 docs/render-og.py` draws every post's link preview card.
 

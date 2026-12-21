@@ -13,6 +13,7 @@
   "projects/fandeck": "/og/projects/fandeck.jpg?v=1",
   "projects/inspect": "/og/projects/inspect.jpg?v=1",
   "projects/loka": "/og/projects/loka.jpg?v=1",
+  "projects/manifesto": "/og/projects/manifesto.jpg?v=1",
   "projects/microdose": "/og/projects/microdose.jpg?v=1",
   "projects/movievault": "/og/projects/movievault.jpg?v=1",
   "projects/pasteup": "/og/projects/pasteup.jpg?v=1",
@@ -20,5 +21,6 @@
   "projects/quizzme": "/og/projects/quizzme.jpg?v=1",
   "projects/redline": "/og/projects/redline.jpg?v=1",
   "projects/stampbook": "/og/projects/stampbook.jpg?v=1",
-  "projects/tenzies": "/og/projects/tenzies.jpg?v=1"
+  "projects/tenzies": "/og/projects/tenzies.jpg?v=1",
+  "projects/thoughtful-site": "/og/projects/thoughtful-site.jpg?v=1"
 }

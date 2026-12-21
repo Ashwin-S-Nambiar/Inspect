@@ -1,0 +1,16 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+const icons = import.meta.glob<{ default: ImageMetadata }>('../assets/favicons/*.png', { eager: true });
+const icon = icons[`../assets/favicons/${new URL(href).hostname}.png`]?.default;
+---
+
+<a class="plink plink--wrap" href={href} rel="noopener">
+  {icon && <Image src={icon} alt="" width={32} height={32} class="plink-ic plink-ic--tool" />}<slot />
+</a>
