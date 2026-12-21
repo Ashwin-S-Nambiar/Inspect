@@ -48,7 +48,7 @@ import wipePoster from './wipe.webp';
 
 <Project /> is the six lines <Company /> stands on, about why a small studio still makes things by hand, told as one square of paper folded into a paper plane while you scroll. [Yatharth](https://yatharth.ai) wrote the lines and shipped the first version on 26 November: a CSS sheet that folded as the page moved.
 
-I rebuilt it in three.js over the next three days. The first pass folded a traditional crane, worked by two amber hands of light. By the 28th the crane was the classic dart and the hands were paintings.
+I rebuilt it in three.js over the next three days. My first version folded a traditional crane, guided by a pair of amber holographic hands. By the 28th it folded a paper plane instead, and the hands were paintings.
 
 ## A fold is a list of rigid moves
 
@@ -90,7 +90,7 @@ The paper is a toon material with the band ramp as its gradient map and tone map
 
 ## Painting the hands
 
-The hands are after Michelangelo's [Creation of Adam](https://en.wikipedia.org/wiki/The_Creation_of_Adam), in the painted look of Shopify's <Tool href="https://www.shopify.com/editions/winter2026">Renaissance Edition</Tool>. I cut God's hand from the fresco as a style reference, then made each pose from it in the <Tool href="https://fal.ai/sandbox">fal.ai sandbox</Tool> with <Tool href="https://fal.ai/models/openai/gpt-image-2.6/sunburst/edit">GPT Image 2.6 Sunburst</Tool>'s edit model: a pinch, a flat palm, a grip and a release for the right hand and the left, and God's reach for the end. That's nine paintings, each a WebP with the background cut away.
+The hands are after Michelangelo's [Creation of Adam](https://en.wikipedia.org/wiki/The_Creation_of_Adam), in the painted look of Shopify's <Tool href="https://www.shopify.com/editions/winter2026">Renaissance Edition</Tool>. God's hand from the fresco was the style reference for all of them. I generated each pose from it with <Tool href="https://fal.ai/models/openai/gpt-image-2.6/sunburst/edit">GPT Image 2.6 Sunburst</Tool>'s edit model in the <Tool href="https://fal.ai/sandbox">fal.ai sandbox</Tool>: a pinch, a flat palm, a grip and a release for the right hand and the left, and God's reach for the end. That's nine paintings, each a WebP with the background cut away.
 
 A painting means nothing to the scene until it has coordinates. Each one carries four numbers measured on the image: where the fingertip is, where the wrist is, where the arm leaves the frame, and how long the arm is in pixels.
 
@@ -164,6 +164,6 @@ At the end, God's hand reaches in from the side and stops a finger's width from 
 
 ## Rough edges
 
-- **The hands are flat.** They're paintings over the canvas, so the scene's light never touches them, and a painting only ever turns in the plane of the screen.
-- **It's long.** The fold takes about ten screens of scrolling on a laptop, which is the price of giving each line its own folds.
-- **Reduced motion changes the feel.** The fold follows the scroll exactly with no glide, the sheet doesn't drop in, and the hands fade in place instead of rising from below.
+- **The hands don't catch the light.** They're paintings laid over the canvas, so the scene's light never reaches them, and they can only turn flat to the screen, never in depth.
+- **It's a long page.** The fold runs about ten screens of scrolling on a laptop. That's what it costs to give each line its own folds.
+- **Reduced motion feels different.** The fold tracks the scroll exactly with no glide, the sheet is already on the table, and the hands fade in where they are instead of rising from below.

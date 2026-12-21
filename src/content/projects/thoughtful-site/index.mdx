@@ -133,6 +133,6 @@ The grounds cross-fade by opacity on the compositor over 800ms, and the ink wait
 
 ## Rough edges
 
-- **Scroll timelines or nothing.** The drift, the colour shift and the line under each habit sit behind `@supports (animation-timeline: view())`. A browser without scroll-driven animations gets a plain row of posters and a black page.
-- **The history fix leans on Next.** It works because the marker's capture-phase listener runs before Next's and Next accepts a replayed event. If Next changes how it listens, back and forward go back to swapping at once.
-- **A reload always forgets your place.** That's the trade for never landing mid-reveal. Back and forward still remember it.
+- **No scroll timelines, no motion.** The drift, the colour shift and the rule over each habit only run where `@supports (animation-timeline: view())` passes. Other browsers get a still row of posters on a black page.
+- **The back and forward cut depends on Next.** It works because the marker hears `popstate` in the capture phase, before Next does, and Next accepts the replayed event. If Next changes how it listens, back and forward go back to an instant swap.
+- **Reloads start at the top.** That's the price of never landing mid-reveal. Back and forward still keep your place.
