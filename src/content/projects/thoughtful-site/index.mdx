@@ -35,6 +35,7 @@ related:
 ---
 
 import Clip from '../../../components/Clip.astro';
+import loaderSlow from './loader-slow.mp4';
 import loader from './loader.mp4';
 import loaderPoster from './loader.webp';
 
@@ -99,12 +100,13 @@ Every full load plays a short cover that draws the monogram stroke by stroke whi
 <Clip
   src={loader}
   poster={loaderPoster}
-  length={4.8}
-  label="thoughtful.site's first-load cover at half speed: the ThE monogram drawn stroke by stroke on black, a counter and the studio's name in the corners, then the cover lifting off the studio page"
-  caption="The first-load cover at half speed."
+  length={3.4}
+  slow={{ src: loaderSlow, rate: 0.5 }}
+  label="thoughtful.site's first-load cover: the ThE monogram drawn stroke by stroke on black, a counter and the studio's name in the corners, then the cover lifting off the studio page"
+  caption="The first-load cover."
   cues={[
-    { from: 0.1, to: 1.8, text: 'The monogram draws one stroke at a time' },
-    { from: 2.5, to: 4.5, text: 'The cover opens on the page, already at the top' },
+    { from: 0.05, to: 0.9, text: 'The monogram draws one stroke at a time' },
+    { from: 1.25, to: 2.25, text: 'The cover opens on the page, already at the top' },
   ]}
 />
 

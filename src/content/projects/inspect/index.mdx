@@ -19,6 +19,7 @@ hero:
 
 import Clip from '../../../components/Clip.astro';
 import switchPoster from './switch.jpg';
+import switchSlow from './switch-slow.mp4';
 import switchClip from './switch.mp4';
 
 <Project /> is where I write up the things I build. It's static, built with Astro and MDX, one quiet column with one blue for everything that points. The pointing, the boxes that follow a clip and the scroll that comes back with you are [how it started](/notes/building-inspect/).
@@ -62,15 +63,15 @@ The swap moves the way the switch does. The rows you're leaving slide 16 px towa
 <Clip
   src={switchClip}
   poster={switchPoster}
-  length={10.8}
+  length={5}
+  slow={{ src: switchSlow, rate: 1 / 3 }}
   label="the home page: the cursor picks Notes and the project rows slide out to the left as the notes slide in from the right one after another, then picks the Canvas filter and the rows lift away as two notes rise in, then picks Projects and the rows slide back the other way while the filters fade in place"
-  caption="At a third of the speed."
   cues={[
-    { from: 0.3, to: 1.8, text: 'Both lists are on this page, in the same spot', x: 2.6, y: 53.3, w: 94.7, h: 46.7 },
-    { from: 1.8, to: 3.3, text: 'Notes: the projects slide out, the notes follow in from the right', x: 2.6, y: 53.3, w: 94.7, h: 46.7 },
-    { from: 3.3, to: 5.1, text: 'The filters were there the whole time, just hidden', x: 63.1, y: 40.8, w: 32.5, h: 6.6 },
-    { from: 5.1, to: 7.0, text: 'A filter lifts the old rows away and rises the new ones in', x: 2.6, y: 53.3, w: 94.7, h: 46.7 },
-    { from: 8.4, to: 10.8, text: 'Back to projects. The filters fade but keep their space', x: 63.1, y: 40.8, w: 32.5, h: 6.6 },
+    { from: 0.1, to: 0.8, text: 'Both lists are on this page, in the same spot', x: 2.6, y: 53.3, w: 94.7, h: 46.7 },
+    { from: 0.8, to: 1.5, text: 'Notes: the projects slide out, the notes follow in from the right', x: 2.6, y: 53.3, w: 94.7, h: 46.7 },
+    { from: 1.5, to: 2.3, text: 'The filters were there the whole time, just hidden', x: 63.1, y: 40.8, w: 32.5, h: 6.6 },
+    { from: 2.3, to: 3.2, text: 'A filter lifts the old rows away and rises the new ones in', x: 2.6, y: 53.3, w: 94.7, h: 46.7 },
+    { from: 3.8, to: 5, text: 'Back to projects. The filters fade but keep their space', x: 63.1, y: 40.8, w: 32.5, h: 6.6 },
   ]}
 />
 
@@ -94,9 +95,9 @@ Now both use the same curve and the same length, so whatever one loses the other
 
 Two smaller fixes went with it. The entrance animation had a blur in it, and showing rows again after a filter replayed it, so the text smeared on the way in. The blur is gone. And an image that hasn't arrived 100 ms into a page fades in when it does, while one that's already cached shows at once.
 
-## Phones drawn in CSS
+## Screens without the phone
 
-Write-ups show a project on an iPhone, an iPad and a desktop. The devices aren't pictures. The frame, the side buttons, the Dynamic Island and the status bar are drawn in CSS around the screenshot, all in the device's own points, times one unit `--k` worked out from the room the figure has. The same frame works at any width.
+Write-ups show a project on an iPhone, an iPad and a desktop. For a while each one sat in a drawn device, with a frame and side buttons, and the frame took room from the thing I was showing. Now a phone or a tablet is just its screen with the corners rounded. The Dynamic Island and the status bar are still drawn in CSS over the screenshot, in the device's own points, times one unit `--k` worked out from the room the figure has. The same screen works at any width.
 
 The status bar has to be readable on the app behind it, so its ink comes from the screen colour:
 
@@ -115,7 +116,7 @@ That's the relative luminance from the contrast rules. On Chit's sage desk it co
 
 Clips here are recorded from local builds with Playwright, and they have to be sharp on a retina screen. Chrome's screencast only hands back frames at 1x, so each frame is a full screenshot at 2x instead, and those come slowly.
 
-So the page is slowed down. A script swaps `performance.now`, `Date.now`, the animation frame clock and timer delays for versions that run at a tenth of the speed, and CSS and Web Animations are slowed to match over the DevTools protocol. Each screenshot keeps the time it was taken, and the clip is put back together from those times at full speed. The clip above was 3.6 seconds of clicking that took 36 seconds to film, about 200 frames for every second of the page.
+So the page is slowed down. A script swaps `performance.now`, `Date.now`, the animation frame clock and timer delays for versions that run at a tenth of the speed, and CSS and Web Animations are slowed to match over the DevTools protocol. Each screenshot keeps the time it was taken, and the clip is put back together from those times at full speed. The clip above is 5 seconds of clicking that took 50 seconds to film, about 300 frames for every second of the page. Those spare frames are also what the slow motion button plays, so slowing a clip down doesn't make it choppy.
 
 ## Rough edges
 

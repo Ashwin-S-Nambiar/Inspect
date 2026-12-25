@@ -17,15 +17,17 @@ interface Props {
   poster: ImageMetadata;
   label: string;
   length: number;
+  slow?: { src: string; rate: number };
   cues?: Cue[];
   track?: readonly unknown[];
   caption?: string;
 }
 
-const { src, poster, label, length, cues = [], track, caption } = Astro.props;
+const { src, poster, label, length, slow, cues = [], track, caption } = Astro.props;
 const still = await getImage({ src: poster, format: 'webp', width: Math.min(poster.width, 1440) });
 const clock = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 const at = (s: number) => Math.min(100, (s / length) * 100);
+const pace = slow && `${Number(slow.rate.toFixed(2))}×`;
 const data = cues.map((c) => ({
   from: c.from,
   to: c.to,
@@ -33,13 +35,16 @@ const data = cues.map((c) => ({
 }));
 ---
 
-<figure class:list={['fig', 'clip']} data-clip data-length={length} data-w={poster.width} data-h={poster.height}>
+<figure class:list={['fig', 'clip']} data-clip data-length={length} data-rate={slow?.rate} data-w={poster.width} data-h={poster.height}>
   <div class="stage">
     <div class="stage-in">
       <div class="media inspect" style={{ aspectRatio: `${poster.width} / ${poster.height}` }}>
         <video muted playsinline loop preload="metadata" poster={still.src} aria-label={label}>
           <source src={src} type="video/mp4" />
         </video>
+        {slow && (
+          <video class="slowed" muted playsinline loop preload="none" src={slow.src} aria-hidden="true" tabindex="-1" data-slowed></video>
+        )}
         {cues.length > 0 && (
           <>
             <span class="box" aria-hidden="true"><b></b></span>
@@ -62,6 +67,9 @@ const data = cues.map((c) => ({
           <span class="hair" aria-hidden="true"><span>{clock(0)}</span></span>
         </div>
         <span class="time" aria-hidden="true"><b>{clock(0)}</b> / {clock(length)}</span>
+        {slow && (
+          <button type="button" class="speed" aria-pressed="false" aria-label="Slow motion" data-tip="Slow motion" data-speed>{pace}</button>
+        )}
       </div>
     </div>
   </div>
@@ -102,7 +110,9 @@ const data = cues.map((c) => ({
   }
 
   for (const fig of document.querySelectorAll<HTMLElement>('[data-clip]')) {
-    const video = fig.querySelector('video');
+    const normal = fig.querySelector('video');
+    const slowed = fig.querySelector<HTMLVideoElement>('[data-slowed]');
+    const speed = fig.querySelector<HTMLButtonElement>('[data-speed]');
     const play = fig.querySelector<HTMLButtonElement>('[data-play]');
     const track = fig.querySelector<HTMLElement>('.track');
     const head = fig.querySelector<HTMLElement>('.head');
@@ -110,7 +120,7 @@ const data = cues.map((c) => ({
     const hairText = hair?.querySelector('span');
     const time = fig.querySelector<HTMLElement>('.time b');
     const json = fig.querySelector('script[type="application/json"]');
-    if (!video || !play || !track || !head || !hair || !hairText || !time || !json) continue;
+    if (!normal || !play || !track || !head || !hair || !hairText || !time || !json) continue;
     const { cues, track: path } = JSON.parse(json.textContent ?? '{}') as Data;
     const length = Number(fig.dataset.length) || 1;
     const srcW = Number(fig.dataset.w) || 1;
@@ -122,6 +132,11 @@ const data = cues.map((c) => ({
     const segs = [...fig.querySelectorAll<HTMLElement>('.seg')];
     const notes = [...fig.querySelectorAll<HTMLButtonElement>('.note')];
     const hasFrames = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+    const rate = Number(fig.dataset.rate) || 1;
+    let video = normal;
+    let pace = 1;
+    let swap = 0;
+    let swapping = false;
     let heldByUser = false;
     let scrubbing = false;
     let active = -2;
@@ -165,13 +180,15 @@ const data = cues.map((c) => ({
       }
     };
 
-    const onFrame = (_: number, meta: VideoFrameCallbackMetadata) => {
-      render(meta.mediaTime);
-      if (!video.paused) video.requestVideoFrameCallback(onFrame);
-    };
-    const onRaf = () => {
-      render(video.currentTime);
-      if (!video.paused) requestAnimationFrame(onRaf);
+    const follow = (el: HTMLVideoElement) => {
+      const step = (t: number) => {
+        if (el !== video) return;
+        render(t * pace);
+        if (el.paused) return;
+        if (hasFrames) el.requestVideoFrameCallback((_, meta) => step(meta.mediaTime));
+        else requestAnimationFrame(() => step(el.currentTime));
+      };
+      step(el.currentTime);
     };
 
     const sync = () => {
@@ -179,25 +196,72 @@ const data = cues.map((c) => ({
       fig.toggleAttribute('data-playing', playing);
       play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
       play.dataset.tip = playing ? 'Pause' : 'Play';
-      if (playing) {
-        if (hasFrames) video.requestVideoFrameCallback(onFrame);
-        else requestAnimationFrame(onRaf);
-      }
+      if (playing) follow(video);
     };
 
-    video.addEventListener('play', sync);
-    video.addEventListener('pause', sync);
-    video.addEventListener('seeked', () => {
-      if (video.paused) render(video.currentTime);
-    });
+    for (const el of [normal, slowed]) {
+      if (!el) continue;
+      const mine = (run: () => void) => () => {
+        if (el === video && !swapping) run();
+      };
+      el.addEventListener('play', mine(sync));
+      el.addEventListener('pause', mine(sync));
+      el.addEventListener(
+        'seeked',
+        mine(() => {
+          if (el.paused) render(el.currentTime * pace);
+        }),
+      );
+      el.addEventListener('click', () => play.click());
+    }
 
     const start = () => {
       video.play().catch(() => {});
     };
     const seek = (t: number) => {
-      video.currentTime = Math.min(length, Math.max(0, t));
-      render(video.currentTime);
+      const to = Math.min(length, Math.max(0, t));
+      video.currentTime = to / pace;
+      render(to);
     };
+
+    speed?.addEventListener('click', () => {
+      if (!slowed) return;
+      const on = speed.getAttribute('aria-pressed') !== 'true';
+      speed.setAttribute('aria-pressed', String(on));
+      const id = ++swap;
+      const next = on ? slowed : normal;
+      if (next === video) return;
+      const ready = () => {
+        if (id !== swap) return;
+        const playing = !video.paused;
+        const nextPace = on ? rate : 1;
+        swapping = true;
+        video.pause();
+        next.addEventListener(
+          'seeked',
+          () => {
+            swapping = false;
+            if (id !== swap) {
+              if (playing) start();
+              return;
+            }
+            video = next;
+            pace = nextPace;
+            slowed.classList.toggle('on', on);
+            if (playing) start();
+            else sync();
+          },
+          { once: true },
+        );
+        next.currentTime = (video.currentTime * pace) / nextPace;
+      };
+      if (next.readyState > 1) ready();
+      else {
+        next.addEventListener('loadeddata', ready, { once: true });
+        next.preload = 'auto';
+        next.load();
+      }
+    });
 
     play.addEventListener('click', () => {
       if (video.paused) {
@@ -208,7 +272,6 @@ const data = cues.map((c) => ({
         video.pause();
       }
     });
-    video.addEventListener('click', () => play.click());
 
     const ratio = (x: number) => {
       const r = track.getBoundingClientRect();
@@ -250,7 +313,7 @@ const data = cues.map((c) => ({
     track.addEventListener('keydown', (e) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       e.preventDefault();
-      seek(video.currentTime + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 0.1 : 0.5));
+      seek(video.currentTime * pace + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 0.1 : 0.5));
     });
 
     notes.forEach((n, i) => {
@@ -263,7 +326,7 @@ const data = cues.map((c) => ({
 
     addEventListener('resize', () => {
       active = -2;
-      render(video.currentTime);
+      render(video.currentTime * pace);
     });
 
     new IntersectionObserver(
@@ -299,6 +362,16 @@ const data = cues.map((c) => ({
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .media .slowed {
+    position: absolute;
+    inset: 0;
+    visibility: hidden;
+  }
+
+  .media .slowed.on {
+    visibility: visible;
   }
 
   .bar {
@@ -439,6 +512,43 @@ const data = cues.map((c) => ({
     color: var(--muted);
   }
 
+  .speed {
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    min-width: 52px;
+    height: 28px;
+    padding: 0 9px;
+    border-radius: 8px;
+    background: var(--stage);
+    color: var(--strong);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    touch-action: manipulation;
+    transition:
+      transform 120ms var(--out),
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .speed::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
+
+  .speed[aria-pressed="true"] {
+    background: var(--strong);
+    color: var(--bg);
+  }
+
+  .speed:active {
+    transform: scale(0.94);
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .track {
       cursor: crosshair;
@@ -448,7 +558,8 @@ const data = cues.map((c) => ({
       transform: scaleY(2);
     }
 
-    .play:hover {
+    .play:hover,
+    .speed:hover:not([aria-pressed="true"]) {
       background: var(--line);
     }
   }

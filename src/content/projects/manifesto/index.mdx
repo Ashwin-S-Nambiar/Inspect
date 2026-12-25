@@ -41,8 +41,10 @@ import Annotated from '../../../components/Annotated.astro';
 import Clip from '../../../components/Clip.astro';
 import paper from './paper.webp';
 import pinch from './pinch.webp';
+import wingSlow from './wing-slow.mp4';
 import wing from './wing.mp4';
 import wingPoster from './wing.webp';
+import wipeSlow from './wipe-slow.mp4';
 import wipe from './wipe.mp4';
 import wipePoster from './wipe.webp';
 
@@ -136,12 +138,13 @@ Two moments sell the hands being in the room. On the first scroll, the right pal
 <Clip
   src={wipe}
   poster={wipePoster}
-  length={9.2}
-  label="The manifesto's first scroll at half speed: the right palm sweeps across Intelligence just got cheap and the printed line disappears under it, then both hands go to the corners of the sheet"
-  caption="The first line goes under the palm, at half speed."
+  length={4.6}
+  slow={{ src: wipeSlow, rate: 0.5 }}
+  label="The manifesto's first scroll: the right palm sweeps across Intelligence just got cheap and the printed line disappears under it, then both hands go to the corners of the sheet"
+  caption="The first line goes under the palm."
   cues={[
-    { from: 1.6, to: 5.0, text: "The mask's edge follows the palm across the line" },
-    { from: 5.2, to: 8.8, text: 'Then the hands go to the corners they will pinch' },
+    { from: 0.8, to: 2.5, text: "The mask's edge follows the palm across the line" },
+    { from: 2.6, to: 4.4, text: 'Then the hands go to the corners they will pinch' },
   ]}
 />
 
@@ -150,13 +153,14 @@ The other is the near wing. From the frame the wing passes edge-on to the camera
 <Clip
   src={wing}
   poster={wingPoster}
-  length={8.7}
-  label="The wing fold, slowed: the right hand pinches the near wing and folds it down over the body while the left hand pins the tail, and the wing's edge passes over the left thumb"
-  caption="The near wing folds over the left hand, slowed."
+  length={4.35}
+  slow={{ src: wingSlow, rate: 0.5 }}
+  label="The wing fold: the right hand pinches the near wing and folds it down over the body while the left hand pins the tail, and the wing's edge passes over the left thumb"
+  caption="The near wing folds over the left hand."
   cues={[
-    { from: 0.2, to: 2.8, text: 'The right hand pinches the near wing by its free edge' },
-    { from: 2.8, to: 6.4, text: "The wing's outline is cut from the left hand as it comes down over the thumb" },
-    { from: 6.4, to: 8.4, text: 'The palm presses the near crease flat' },
+    { from: 0.1, to: 1.4, text: 'The right hand pinches the near wing by its free edge' },
+    { from: 1.4, to: 3.2, text: "The wing's outline is cut from the left hand as it comes down over the thumb" },
+    { from: 3.2, to: 4.2, text: 'The palm presses the near crease flat' },
   ]}
 />
 

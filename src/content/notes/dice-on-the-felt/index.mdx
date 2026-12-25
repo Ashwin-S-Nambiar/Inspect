@@ -31,6 +31,7 @@ import Clip from '../../../components/Clip.astro';
 import Compare from '../../../components/Compare.astro';
 import close from './close.webp';
 import flat from './flat.webp';
+import rollSlow from './roll-slow.mp4';
 import roll from './roll.mp4';
 import rollPoster from './roll-poster.jpg';
 import webgl from './webgl.webp';
@@ -126,14 +127,15 @@ That is why holding a die can fade it from red to ivory over 200 ms: the rendere
 <Clip
   src={roll}
   poster={rollPoster}
-  length={3.2}
+  length={2.7}
+  slow={{ src: rollSlow, rate: 1 / 3 }}
   label="eight red dice tumble and bounce while two held ivory twos stay still, then all eight settle on new faces"
-  caption="At a third of the speed. Two twos held, eight dice rolled."
+  caption="Two twos held, eight dice rolled."
   cues={[
-    { from: 0.1, to: 0.45, text: 'Held dice stay put', x: 2.2, y: 19.4, w: 17.6, h: 30.8 },
-    { from: 0.45, to: 1.3, text: 'The rest leave 26 ms apart and lift off the felt', x: 20.5, y: 15, w: 21.2, h: 34.4 },
-    { from: 1.3, to: 2.2, text: 'Each overshoots its face a little, then settles back', x: 20.5, y: 15, w: 21.2, h: 34.4 },
-    { from: 2.3, to: 3.2, text: 'Nothing moving, so the canvas stops drawing' },
+    { from: 0.1, to: 0.5, text: 'Held dice stay put', x: 2.2, y: 22.6, w: 17.6, h: 28.4 },
+    { from: 0.5, to: 1.05, text: 'The rest leave 26 ms apart and lift off the felt', x: 19.6, y: 14.5, w: 21.6, h: 37 },
+    { from: 1.05, to: 1.45, text: 'Each overshoots its face a little, then settles back', x: 19.6, y: 14.5, w: 21.6, h: 37 },
+    { from: 1.5, to: 2.7, text: 'Nothing moving, so the canvas stops drawing' },
   ]}
 />
 

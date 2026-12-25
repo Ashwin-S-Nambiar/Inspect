@@ -18,7 +18,7 @@ interface Props {
   slow?: number;
 }
 
-const { before, after, length, label, caption, start = 50, slow = 0.25 } = Astro.props;
+const { before, after, length, label, caption, start = 50, slow = 0.5 } = Astro.props;
 const [b, a] = await Promise.all(
   [before, after].map((s) => getImage({ src: s.poster, format: 'webp', width: Math.min(s.poster.width, 1440) })),
 );
@@ -74,7 +74,7 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padSta
     const fill = fig.querySelector<HTMLElement>('.fill');
     if (!lead || !follow || !cc || !input || !play || !speed || !track || !fill) continue;
     const length = Number(fig.dataset.length) || 1;
-    const slow = Number(fig.dataset.slow) || 0.25;
+    const slow = Number(fig.dataset.slow) || 0.5;
     const hasFrames = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
     let heldByUser = false;
     let scrubbing = false;
