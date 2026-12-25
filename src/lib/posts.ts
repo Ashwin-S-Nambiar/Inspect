@@ -89,7 +89,7 @@ const tagNames: Record<string, string> = {
   loka: 'Loka',
   microdose: 'Microdose',
   manifesto: 'Manifesto',
-  'thoughtful-site': 'thoughtful.site',
+  'thoughtful-site': 'Thoughtful Engineering',
   'view-transitions': 'View Transitions',
   portfolio: 'Portfolio',
   spotify: 'Spotify',
