@@ -51,8 +51,6 @@ const buttonStyle = (b: (typeof sideButtons)[number]) => ({
   borderRadius: b.side === 'a' ? `${k(3)} 0 0 ${k(3)}` : `0 ${k(3)} ${k(3)} 0`,
 });
 const handheld = kind !== 'desktop';
-const SAFE = { phone: [0, 0, 34, 0], tablet: [0, 0, 20, 0], desktop: [0, 0, 0, 0] } as const;
-const safe = { padding: SAFE[kind].map((n) => (n ? k(n) : '0')).join(' ') };
 const sizes = kind === 'phone' ? '220px' : '(max-width: 660px) 100vw, 620px';
 ---
 
@@ -95,13 +93,9 @@ const sizes = kind === 'phone' ? '220px' : '(max-width: 660px) 100vw, 620px';
                 </span>
               </div>
             )}
-            <div class="content" style={safe}>
+            <div class="content">
               <Picture src={src} alt={alt} formats={['avif', 'webp']} fallbackFormat="webp" widths={kind === 'phone' ? [240, 480, 720] : [640, 960, 1440]} sizes={sizes} loading="lazy" decoding="async" />
             </div>
-            <span
-              class="home"
-              style={kind === 'tablet' ? { bottom: k(9), width: k(236), height: k(6) } : { bottom: k(8), width: k(134), height: k(5) }}
-            ></span>
           </div>
         </div>
       </div>
@@ -249,15 +243,6 @@ const sizes = kind === 'phone' ? '220px' : '(max-width: 660px) 100vw, 620px';
   .content :global(img) {
     object-fit: cover;
     object-position: top;
-  }
-
-  .home {
-    position: absolute;
-    left: 50%;
-    z-index: 3;
-    border-radius: 999px;
-    translate: -50% 0;
-    background: currentColor;
   }
 
   .plain {
