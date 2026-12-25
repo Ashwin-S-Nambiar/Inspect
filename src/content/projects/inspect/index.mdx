@@ -95,9 +95,9 @@ Now both use the same curve and the same length, so whatever one loses the other
 
 Two smaller fixes went with it. The entrance animation had a blur in it, and showing rows again after a filter replayed it, so the text smeared on the way in. The blur is gone. And an image that hasn't arrived 100 ms into a page fades in when it does, while one that's already cached shows at once.
 
-## Screens without the phone
+## Phones drawn in CSS
 
-Write-ups show a project on an iPhone, an iPad and a desktop. For a while each one sat in a drawn device, with a frame and side buttons, and the frame took room from the thing I was showing. Now a phone or a tablet is just its screen with the corners rounded. The Dynamic Island and the status bar are still drawn in CSS over the screenshot, in the device's own points, times one unit `--k` worked out from the room the figure has. The same screen works at any width.
+Write-ups show a project on an iPhone, an iPad and a desktop. The devices aren't pictures. The frame, the side buttons, the Dynamic Island and the status bar are drawn in CSS around the screenshot, all in the device's own points, times one unit `--k` worked out from the room the figure has. The same frame works at any width.
 
 The status bar has to be readable on the app behind it, so its ink comes from the screen colour:
 

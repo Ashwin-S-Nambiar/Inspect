@@ -33,7 +33,7 @@ there are two kinds of post. a **project write-up** is the story of one project:
 - **projects and notes.** one switch on the home page, with filters for the notes. it swaps the list in place, so the page doesn't reload and nothing under your finger moves.
 - **notes that point.** screenshots stay clean until you point at a part of them, or at a note, and that part gets a selection box or a numbered badge. on a phone you tap a note and it stays.
 - **boxes that keep up.** clips have a timeline with the noted stretches marked. the box follows what it points at, frame by frame, synced to the frame on screen with `requestVideoFrameCallback`. clips play at normal speed, and fast ones have a slow motion button.
-- **devices.** the same screen on an iphone, an ipad and a desktop. the phone and tablet are bare rounded screens, with the status bar ink picked from the screen's colour.
+- **devices.** the same screen on an iphone, an ipad and a desktop, drawn in css around the screenshot, with the status bar ink picked from the screen's colour.
 - **then and now.** two clips of the same move, side by side under one divider, played in sync, with a slow motion switch. a still version does the same for screenshots.
 - **live demos.** some figures are the real thing, ported to run on the page: an odometer, oklch planes, a revision cloud and a riso press.
 - **links that show where they go.** the project, the studio it was made at and the tools a post names are inline links with their own icon, from the same favicons the related list uses.
