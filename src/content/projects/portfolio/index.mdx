@@ -23,12 +23,16 @@ import Annotated from '../../../components/Annotated.astro';
 import Clip from '../../../components/Clip.astro';
 import DeviceSwitch from '../../../components/DeviceSwitch.astro';
 import bricksPoster from './bricks.jpg';
+import bricksSlow from './bricks-slow.mp4';
 import bricks from './bricks.mp4';
+import homePhone from './home-phone.webp';
+import homeTablet from './home-tablet.webp';
 import listening from './listening.webp';
 import masDesktop from './mas-desktop.webp';
 import masPhone from './mas-phone.webp';
 import masTablet from './mas-tablet.webp';
 import reelPoster from './reel.jpg';
+import reelSlow from './reel-slow.mp4';
 import reel from './reel.mp4';
 import slow from './slow.webp';
 
@@ -63,14 +67,14 @@ The speed is set by the screen, not in pixels: a card takes 18 seconds to cross,
 <Clip
   src={reel}
   poster={reelPoster}
-  length={12}
+  length={6}
+  slow={{ src: reelSlow, rate: 0.5 }}
   label="the home page reel on a desktop: the cursor moves onto the reel and the cards ease to a stop, then the cursor moves off and the reel eases back up to speed"
-  caption="At half speed."
   cues={[
-    { from: 0.2, to: 2.0, text: 'A card crosses the screen in 18 seconds' },
-    { from: 2.0, to: 4.4, text: 'Pointer on the reel: its target speed drops to zero', x: 62, y: 0, w: 38, h: 100 },
-    { from: 4.4, to: 7.2, text: 'It eases down instead of stopping dead', x: 62, y: 0, w: 38, h: 100 },
-    { from: 7.2, to: 12, text: 'Pointer off: back up to speed the same way' },
+    { from: 0.1, to: 0.9, text: 'A card crosses the screen in 18 seconds' },
+    { from: 0.9, to: 1.9, text: 'Pointer on the reel: its target speed drops to zero', x: 62, y: 0, w: 38, h: 93 },
+    { from: 1.9, to: 3.2, text: 'It eases down instead of stopping dead', x: 62, y: 0, w: 38, h: 93 },
+    { from: 3.2, to: 6, text: 'Pointer off: back up to speed the same way' },
   ]}
 />
 
@@ -86,9 +90,20 @@ The target is zero while held and the crossing speed otherwise, and `tau` is 260
 
 ## One reel along the bottom
 
-Up to 1200 px wide there's no room beside the paragraph, so the reel lies down: the same cards on the same curve, turned on its side, along the bottom of the page. It used to be two straight strips, one above the paragraph and one below, moving in opposite directions, and the page scrolled. Now everything fits in one screen. The type and the gaps follow the height of the screen as well as its width, and the reel takes whatever is left.
+Up to 1200 px wide there's no room beside the paragraph, so the reel lies down along the bottom of the page. It started as two straight strips, one above the paragraph and one below, moving in opposite directions, and the page scrolled. Then it was the desktop curve turned on its side, which took more height than a phone has to spare. Now it's one straight row, and everything fits in one screen.
 
-A phone on its side is too short for both, so there the text and the bricks sit in two columns and the reel goes.
+<DeviceSwitch
+  ground="#FDFDFC"
+  views={[
+    { label: 'iPhone', kind: 'phone', src: homePhone, alt: 'the home page on an iPhone: the paragraph in seven even lines, the two brick builds stacked under it and one row of clips along the bottom' },
+    { label: 'iPad', kind: 'tablet', src: homeTablet, alt: 'the home page on an iPad in landscape: the paragraph in six lines, the two brick builds side by side and one row of clips along the bottom' },
+  ]}
+  caption="The same page on an iPhone and an iPad."
+/>
+
+The paragraph used to break badly on some phones, with a short line stuck in the middle of long ones. Where a line breaks depends only on how wide the column is in ems, so I measured every width and kept the ones where the lines come out nearly even. Most phones get a column of 23.3 ems, small ones 18.9, and tablets and desktops 27.8. The type then scales to fill that column, so every screen in a group breaks at the same words.
+
+On a phone on its side, the text and the bricks sit in two columns with a smaller row under them, and on the shortest ones the reel goes.
 
 ## The last song and the last show
 
@@ -99,31 +114,31 @@ They were two lines of text at first, with a card that opened when you hovered a
 <Clip
   src={bricks}
   poster={bricksPoster}
-  length={10}
+  length={6}
+  slow={{ src: bricksSlow, rate: 0.5 }}
   label="two brick builds on the home page: the cursor presses the show and it comes apart and rebuilds taller with its poster, episode, rating and link, then the cursor presses the song and the show closes while the song opens, then the song closes"
-  caption="At half speed."
   cues={[
-    { from: 1.2, to: 2.6, text: 'The small brick comes off, the main one widens, and the details press in from below' },
-    { from: 5.0, to: 6.5, text: 'Only one is open at a time: the show closes while the song opens' },
-    { from: 7.8, to: 9.3, text: 'Closing puts the small brick back on the end' },
+    { from: 0.7, to: 1.7, text: 'The small brick comes off, the main one widens, and the details press in from below' },
+    { from: 2.9, to: 4.0, text: 'Only one is open at a time: the show closes while the song opens' },
+    { from: 4.7, to: 5.7, text: 'Closing puts the small brick back on the end' },
   ]}
 />
 
-A build is eight studs wide, and everything in it is measured in the same unit: 42 to a stud, so 336 across. One width sets the size of every brick, stud, line of text and movement, and a phone gets the same bricks as a desktop. On phones and tablets they also stretch, by half at most, so they line up with the text. They don't get any taller for it, so the reel keeps its room.
+A build is eight studs wide, and everything in it is measured in the same unit: 42 to a stud, so 336 across. One width sets the size of every brick, stud, line of text and movement, and a phone gets the same bricks as a desktop. They also stretch sideways so they line up with the text: a little on a laptop, by half at most on a phone or tablet. They don't get any taller for it, so the reel keeps its room.
 
-The opening is short. The small brick swings down to its new place in 680 ms, and the details rise from below in turn, 30 ms apart: the progress plate, then the poster and the episode, the rating, and the link. Each one stops a little short, waits, and then presses down, which is the part that makes it look like it clicks. If you press again halfway, every brick starts back from where it is rather than from where it was going.
+The opening is short. The small brick lifts off, flies to its new place and presses in, 840 ms in all, and the details rise from below in turn, 30 to 40 ms apart: the progress plate, then the poster and the episode, the rating, and the link. Each one stops a little short, waits, and then presses down, which is the part that makes it look like it clicks. If you press again halfway, every brick starts back from where it is rather than from where it was going.
 
-On a phone the two builds are stacked, with no room beside them for a brick to swing. There the details slide out from under the main brick like a drawer, in half a second, and the small brick rides down at the bottom of it.
+On a phone the two builds are stacked, so the small brick has to fly past the other build. For a while the details slid out like a drawer there instead, which was tidy and didn't feel like bricks. Now it's the same lift and press everywhere, and the brick in your hand is always the one on top.
 
 <Annotated
   src={listening}
-  alt="The two builds with the show open: Dexter: Resurrection, 18 of 20 episodes watched, a bar of small cells, its poster, the episode Rule Number One watched four hours ago, an IMDb rating of 9.0 and a link to Simkl, beside the closed song"
+  alt="The two builds with the show open: Dexter: Resurrection, 18 of 20 episodes watched, a bar of small cells, its poster, the episode Rule Number One watched six hours ago, an IMDb rating of 9.0 and a link to Simkl, beside the closed song"
   caption="The Simkl build open, captured from the local build at 3x."
   marks={[
-    { x: 51.0, y: 14.0, w: 43.6, h: 25.1, note: 'The main brick grows from six studs to eight, and "last watched" changes to how far I am' },
-    { x: 51.0, y: 36.7, w: 43.6, h: 8.6, note: 'One cell per episode, 18 of 20 filled; past 40 episodes it becomes a solid bar' },
-    { x: 61.9, y: 40.6, w: 21.8, h: 25.1, note: 'The last episode and when I watched it' },
-    { x: 83.7, y: 61.0, w: 10.9, h: 25.1, note: 'The small brick that came off the end, with its arrow turned over' },
+    { x: 51.1, y: 14.3, w: 43.9, h: 24.9, note: 'The main brick grows from six studs to eight, and "last watched" changes to how far I am' },
+    { x: 51.1, y: 36.8, w: 43.9, h: 8.5, note: 'One cell per episode, 18 of 20 filled; past 40 episodes it becomes a solid bar' },
+    { x: 62.0, y: 40.7, w: 21.9, h: 24.9, note: 'The last episode and when I watched it' },
+    { x: 84.0, y: 60.9, w: 11.0, h: 24.9, note: 'The small brick that came off the end, with its arrow turned over' },
   ]}
 />
 
@@ -208,7 +223,7 @@ const [lead, ...rest] = company.name.split(" ");
 {rest.length > 0 && ` ${rest.join(" ")}`}
 ```
 
-The paragraph also stopped capping at 30 px. On the reel layout it grows with the window up to 46 px, limited by height as well as width, and its column ends at 36em, so a 2560 px screen gets a paragraph sized for it rather than a small block in a lot of dark.
+The paragraph also stopped capping at 30 px. On the reel layout it grows with the window up to 46 px, limited by height as well as width, and its column keeps the same 27.8 ems, so a 2560 px screen gets a paragraph sized for it rather than a small block in a lot of dark.
 
 The closing line had a smaller version of the same problem. "got something in mind? work with me, or email me." fits on one line on most screens, but at 1440 by 900 it missed by about 5 px and broke in two. On a large screen it now shrinks just enough to stay on one line, by a tenth at most. A narrow phone would need more than that, so there it still breaks after the question.
 
@@ -218,4 +233,4 @@ The closing line had a smaller version of the same problem. "got something in mi
 - **Client rendered.** The skeletons, titles and metadata are written at build time, but the page itself needs JavaScript.
 - **One reel, one speed.** Holding the reel is the only control; there's no way to scrub it.
 - **A minute behind.** The Spotify function caches for 30 seconds and the page asks again every minute, so the brick can trail a song change.
-- **No reel on a phone held sideways.** There's no height left for it.
+- **No reel on the smallest phones held sideways.** Under 340 px there's no height left for it.
