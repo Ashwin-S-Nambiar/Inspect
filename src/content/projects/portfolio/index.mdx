@@ -2,7 +2,7 @@
 title: Portfolio
 dek: "The third version of my portfolio: one paragraph about me and a reel of things I built. No animation library, so the reel, the grid and the loading are all small bits of maths I can point at."
 date: 2026-10-05T22:30:00+05:30
-updated: 2026-11-22
+updated: 2026-12-25
 kind: project
 tags: [portfolio, react, motion]
 project:
@@ -16,12 +16,14 @@ project:
 thumb: ./thumb.png
 hero:
   image: ./hero.webp
-  alt: "The v3 portfolio on a desktop: a paragraph about me on the left with highlighted links to my résumé, projects, labs, x and github, ending in the song I last listened to and the show I last watched, and a reel of project cards curving down the right side"
+  alt: "The v3 portfolio on a desktop: a paragraph about me on the left with highlighted links to my résumé, projects, labs, x and github, two toy brick builds under it with the song I'm playing and the show I last watched, and a reel of project cards curving down the right side"
 ---
 
 import Annotated from '../../../components/Annotated.astro';
 import Clip from '../../../components/Clip.astro';
 import DeviceSwitch from '../../../components/DeviceSwitch.astro';
+import bricksPoster from './bricks.jpg';
+import bricks from './bricks.mp4';
 import listening from './listening.webp';
 import masDesktop from './mas-desktop.webp';
 import masPhone from './mas-phone.webp';
@@ -30,7 +32,7 @@ import reelPoster from './reel.jpg';
 import reel from './reel.mp4';
 import slow from './slow.webp';
 
-<Project /> is the third version of my portfolio, at ashwin.co.in. It took that address over from v2 on 7 October 2026, and v2 stays up at v2.ashwin.co.in. The home page is one paragraph about me, ending with what I last listened to and watched, and a reel of things I built, each card playing a recording of the real app. Projects and labs have their own pages, every project gets an essay with figures, and the résumé hangs off the words "two years". A sentence saying "more in my résumé" cost the paragraph an extra line at 1440 and 769 px wide; a link on words that were already there costs none.
+<Project /> is the third version of my portfolio, at ashwin.co.in. It took that address over from v2 on 7 October 2026, and v2 stays up at v2.ashwin.co.in. The home page is one paragraph about me, two toy bricks with what I last played and watched, and a reel of things I built, each card playing a recording of the real app. Projects and labs have their own pages, every project gets an essay with figures, and the résumé hangs off the words "two years". A sentence saying "more in my résumé" cost the paragraph an extra line at 1440 and 769 px wide; a link on words that were already there costs none.
 
 I started it on 25 August 2026, in React, TypeScript and Vite, and kept one rule from the start: no animation library. Every moving thing is a short function I can read, which is what this write-up is about.
 
@@ -82,61 +84,63 @@ velocity += (target() - velocity) * k;
 
 The target is zero while held and the crossing speed otherwise, and `tau` is 260 ms. Because the step uses the real frame time, it eases the same on a 60 Hz and a 120 Hz screen, and the 50 ms cap stops a background tab from jumping the reel when it comes back.
 
-## Two strips on a phone
+## One reel along the bottom
 
-A phone has no room beside the paragraph, so below 768 px wide, or under 560 px tall, the curve becomes two straight strips, one above the paragraph and one below, running at 30 px a second in opposite directions. Each strip holds its cards twice and moves by one period, so the loop never shows a seam.
+Up to 1200 px wide there's no room beside the paragraph, so the reel lies down: the same cards on the same curve, turned on its side, along the bottom of the page. It used to be two straight strips, one above the paragraph and one below, moving in opposite directions, and the page scrolled. Now everything fits in one screen. The type and the gaps follow the height of the screen as well as its width, and the reel takes whatever is left.
+
+A phone on its side is too short for both, so there the text and the bricks sit in two columns and the reel goes.
 
 ## The last song and the last show
 
-The paragraph ends with the last thing I played on Spotify and the last thing I watched on Simkl. The site is a static Vite build, so two small Vercel functions fetch them. One trades a Spotify refresh token for the current or [last played track](/notes/last-played-not-nothing/). The other passes through [simkl-api](https://github.com/Ashwin-S-Nambiar/simkl-api), a small server of mine that [finds the newest thing](/notes/from-trakt-to-simkl/) in my Simkl history. The browser never calls either service, and the line isn't in the prerendered HTML: it opens once the data and thumbnail preloads settle, easing the extra lines into the paragraph.
+Under the paragraph are the last thing I played on Spotify and the last thing I watched on Simkl. The site is a static Vite build, so two small Vercel functions fetch them. One trades a Spotify refresh token for the current or [last played track](/notes/last-played-not-nothing/). The other passes through [simkl-api](https://github.com/Ashwin-S-Nambiar/simkl-api), a small server of mine that [finds the newest thing](/notes/from-trakt-to-simkl/) in my Simkl history. The browser never calls either service, and neither is in the prerendered HTML: they drop in once the data is there and the artwork has loaded, or after 1.2 seconds without it.
 
-Neither service sends a title that fits in a sentence. Spotify sends "Kesariya (From "Brahmastra")", "worry - Slowed", or a title with four artists credited inside the brackets. Before a title goes in a chip, it's split into the song, a version, the film it's from and any featured artists:
+They were two lines of text at first, with a card that opened when you hovered a title. On a phone there was nothing to hover, so the chips were just links. Now each one is a toy brick, after [ozzyx's lego island](https://www.ozzyx.xyz/craft/try/lego), and you press it. That works the same with a finger, a mouse and a keyboard.
 
-```ts
-for (const group of groups) {
-  const feat = /(?:^|,\s*|\s)(?:feat\.?|ft\.?|featuring|with)\s+(.+)$/i.exec(group);
-  if (feat) featured.push(...feat[1].split(/\s*(?:,|&| and )\s*/));
-  const credits = credited.some((a) => group.toLowerCase().includes(a.toLowerCase()));
-  if (feat || credits) continue;
-  if (VERSION.test(group)) version = group;
-  else context = group.replace(/^from\s+/i, "").replace(/^["'“]|["'”]$/g, "");
-}
-```
-
-The sentence names one artist or two, and past that "pritam and 2 others", put together with `Intl.ListFormat`. A chip is about 15 characters wide; a longer title fades out at the edge, and on hover it slides by exactly the part that's hidden.
-
-I tried a larger pair of floating cards, then settled on a compact cover beside a column of text. The cover keeps its full shape, and a peach or blue rule connects the details to the highlighted title. The preview opens right under its own line, and the lines below move down to make room. I tried a card floating over the text again in October and went back to this one; it has more personality.
-
-The paragraph sits in the middle of its column, so anything that grows inside it pushes the text above it up as well. Opening a preview used to lift the whole introduction by half the preview's height. Now the closing line takes a negative bottom margin as tall as the preview, so the paragraph's height doesn't change and nothing above the preview moves. On a short window that would push the closing line off the bottom, so the margin only takes the room that's there:
-
-```ts
-const room = (host.parentElement?.clientHeight ?? 0) - (host.offsetHeight - reveals - margin);
-host.style.setProperty("--now-h", `${active ? tallest : 0}px`);
-host.style.setProperty("--now-m", `${active ? Math.max(0, Math.min(tallest, room - tallest)) : 0}px`);
-```
-
-Both previews open to the taller card's height, so going from the song to the show leaves the closing line where it is.
-
-The first version could open twice when I approached a highlight from below. Expanding the paragraph moved the trigger away from the pointer, which closed it, then put it back under the pointer. Now only a physical pointer crossing starts a preview. While it is open, the hit area joins the highlight's original position, its current position and the visible card. That keeps the card reachable while the layout moves.
-
-There is a 90 ms pause before opening, 50 ms when the other preview is already open, and a 200 ms grace period before closing, with 14 px of slack around the highlight and the card so drifting off an edge doesn't close it. Moving straight to the other highlight swaps the cards: the old one blurs out while the new one fades in over it, with no movement, the same in both directions. Slowed to a tenth, the first version of that swap had a frame with nothing in it, because the old card was gone before the new one started. Hovering the plain sentence never starts it.
-
-<Annotated
-  src={listening}
-  alt="The listening and watching lines with Supernatural expanded under its line: its full poster beside the title, Pac-Man Fever, S8 E20, a relative watched time and an IMDb rating of 8.4 out of 10"
-  caption="The compact Simkl preview, captured from the local build at 2x."
-  marks={[
-    { x: 28.5, y: 21.3, w: 30.1, h: 16.2, note: 'Only the highlighted title starts the preview; the surrounding sentence does not' },
-    { x: 17.1, y: 44.5, w: 46.4, h: 28.5, note: 'The full title and episode sit beside uncropped artwork; the whole preview is a link' },
-    { x: 17.1, y: 74.4, w: 46.4, h: 6.3, note: 'Season, episode, watched time and rating stay together in the metadata row' },
+<Clip
+  src={bricks}
+  poster={bricksPoster}
+  length={10}
+  label="two brick builds on the home page: the cursor presses the show and it comes apart and rebuilds taller with its poster, episode, rating and link, then the cursor presses the song and the show closes while the song opens, then the song closes"
+  caption="At half speed."
+  cues={[
+    { from: 1.2, to: 2.6, text: 'The small brick comes off, the main one widens, and the details press in from below' },
+    { from: 5.0, to: 6.5, text: 'Only one is open at a time: the show closes while the song opens' },
+    { from: 7.8, to: 9.3, text: 'Closing puts the small brick back on the end' },
   ]}
 />
 
-The sentence already says "last listened" or "last watched", so the preview does not repeat it. A playing track gets "now playing"; a past one gets its relative time when Spotify supplies it. The show keeps its episode title, watched time and rating, and shows an episode total only for entries numbered without seasons. Clicking the preview opens the same resource as its highlight. Keyboard focus on a highlight opens its preview and Escape closes it; the highlight carries the full label, so the card stays out of the tab order.
+A build is eight studs wide, and everything in it is measured in the same unit: 42 to a stud, so 336 across. One width sets the size of every brick, stud, line of text and movement, and a phone gets the same build as a desktop, only smaller.
+
+The opening is short. The small brick swings down to its new place in 680 ms, and the details rise from below in turn, 30 ms apart: the progress plate, then the poster and the episode, the rating, and the link. Each one stops a little short, waits, and then presses down, which is the part that makes it look like it clicks. If you press again halfway, every brick starts back from where it is rather than from where it was going.
+
+<Annotated
+  src={listening}
+  alt="The two builds with the show open: Dexter: Resurrection, 18 of 20 episodes watched, a bar of small cells, its poster, the episode Rule Number One watched four hours ago, an IMDb rating of 9.0 and a link to Simkl, beside the closed song"
+  caption="The Simkl build open, captured from the local build at 3x."
+  marks={[
+    { x: 51.0, y: 14.0, w: 43.6, h: 25.1, note: 'The main brick grows from six studs to eight, and "last watched" changes to how far I am' },
+    { x: 51.0, y: 36.7, w: 43.6, h: 8.6, note: 'One cell per episode, 18 of 20 filled; past 40 episodes it becomes a solid bar' },
+    { x: 61.9, y: 40.6, w: 21.8, h: 25.1, note: 'The last episode and when I watched it' },
+    { x: 83.7, y: 61.0, w: 10.9, h: 25.1, note: 'The small brick that came off the end, with its arrow turned over' },
+  ]}
+/>
+
+The column is centred, so anything that grows inside it would push the text above it up as well. Before a build opens, the paragraph's top margin is worked out for the size it's about to be:
+
+```ts
+const spare = parent.clientHeight - base;
+const target = Math.max(0, Math.min(spare / 2, spare - grow));
+```
+
+`spare / 2` is where the paragraph already is, so usually nothing above the bricks moves and only the closing line goes down. When the window is too short for that, `spare - grow` wins and the column rises by just enough to keep the closing line on screen.
+
+On a phone the bricks come last, in a slot that keeps its closed height, so an open one never moves the text or makes the page longer. It takes room from the reel instead. The reel follows on a spring, and its cards shrink to fit what's left.
+
+Titles stay exactly as Spotify and Simkl send them, brackets and featured artists included. One that doesn't fit its brick fades at the edge, and scrolls when you hover it or open it.
 
 Simkl's history only keeps an anime's original title, so Bleach arrives as "Bleach: Sennen Kessen Hen - Kashin Tan". simkl-api looks up the English one, takes off the "season 17" Simkl adds to it, and splits what's left into show, subtitle and arc. Simkl lists a split season as its own entry, which is where "The Calamity" comes from. One Piece uses one continuing entry, so its episode title carries the story instead of an arc label.
 
-If nothing has played for a week, the music half goes. If one service is down, its half goes, and if both are, the line isn't there at all and the paragraph reads as it did before.
+If nothing has played for a week, the song's brick goes. If one service is down, its brick goes, and if both are, there are none and the paragraph runs straight into the closing line.
 
 ## Columns that know their heights
 
@@ -161,11 +165,11 @@ Each card goes to the shortest column, counting the gap under it as 7.5% of a co
 <DeviceSwitch
   ground="#FDFDFC"
   views={[
-    { label: 'iPhone', kind: 'phone', src: masPhone, alt: 'the projects page on an iPhone: one column, with the MovieVault phone recording first' },
+    { label: 'iPhone', kind: 'phone', src: masPhone, alt: 'the projects page on an iPhone: one column, with the microdose phone recording first' },
     { label: 'iPad', kind: 'tablet', src: masTablet, alt: 'the projects page on an iPad in landscape: three columns of project clips' },
     { label: 'Desktop', kind: 'desktop', src: masDesktop, alt: 'the projects page on a desktop: four columns, the tall phone recordings balanced against the wide desktop ones' },
   ]}
-  caption="The same nine projects in one, three and four columns."
+  caption="The same thirteen projects in one, three and four columns."
 />
 
 ## A page before the app
@@ -204,10 +208,12 @@ const [lead, ...rest] = company.name.split(" ");
 
 The paragraph also stopped capping at 30 px. On the reel layout it grows with the window up to 46 px, limited by height as well as width, and its column ends at 36em, so a 2560 px screen gets a paragraph sized for it rather than a small block in a lot of dark.
 
+The closing line had a smaller version of the same problem. "got something in mind? work with me, or email me." fits on one line on most screens, but at 1440 by 900 it missed by about 5 px and broke in two. On a large screen it now shrinks just enough to stay on one line, by a tenth at most. A narrow phone would need more than that, so there it still breaks after the question.
+
 ## Rough edges
 
 - **The recordings stay light.** The site follows your system into dark mode, but the clips were recorded in light mode, so they glow on a dark page.
 - **Client rendered.** The skeletons, titles and metadata are written at build time, but the page itself needs JavaScript.
 - **One reel, one speed.** Holding the reel is the only control; there's no way to scrub it.
-- **A minute behind.** The Spotify function caches for 30 seconds and the page asks again every minute, so the line can trail a song change.
-- **No card on a phone.** On a touch screen the chips are plain links to Spotify and Simkl; the preview is reserved for a fine pointer or keyboard focus on desktop.
+- **A minute behind.** The Spotify function caches for 30 seconds and the page asks again every minute, so the brick can trail a song change.
+- **No reel on a phone held sideways.** There's no height left for it.
