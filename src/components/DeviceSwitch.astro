@@ -12,11 +12,13 @@ interface View {
 interface Props {
   views: View[];
   ground?: string;
+  time?: string;
+  date?: string;
   caption?: string;
   start?: number;
 }
 
-const { views, ground, caption, start = 0 } = Astro.props;
+const { views, ground, time, date, caption, start = 0 } = Astro.props;
 const id = `dev-${Math.random().toString(36).slice(2, 8)}`;
 ---
 
@@ -25,7 +27,7 @@ const id = `dev-${Math.random().toString(36).slice(2, 8)}`;
     <div class="stage-in dev-in">
       {views.map((v, i) => (
         <div class="view" data-i={i}>
-          <DeviceFrame kind={v.kind} src={v.src} alt={v.alt} ground={ground} />
+          <DeviceFrame kind={v.kind} src={v.src} alt={v.alt} ground={ground} time={time} date={date} />
         </div>
       ))}
     </div>

@@ -1,0 +1,103 @@
+---
+title: Tend
+dek: "A medicine reminder I built for my own routine. It has been a web app with a server, an Android app without one, and now an iPhone app too. Most of the work was making sure the reminder comes."
+date: 2026-12-26T21:30:00+05:30
+kind: project
+tags: [tend, swiftui, kotlin]
+project:
+  name: Tend
+  icon: ../../../assets/projects/tend.svg
+  about: "A gentle medicine reminder for iPhone and Android that follows your meals and bedtime."
+  made: 2024, rebuilt in 2026
+  live: https://tend.ashwin.co.in
+  repo: https://github.com/Ashwin-S-Nambiar/Tend
+  stack: [SwiftUI, Swift 5, Kotlin 2.4, Jetpack Compose, ML Kit]
+thumb: ./thumb.png
+hero:
+  image: ./hero.webp
+  alt: "Tend in dark mode on an iPhone and an Android phone, side by side: Good morning, a breakfast card that says Time for Apidra with Pip in front of the sun, and the rest of the day's doses under it"
+---
+
+import Annotated from '../../../components/Annotated.astro';
+import DeviceSwitch from '../../../components/DeviceSwitch.astro';
+import phone from './phone.webp';
+import schedule from './schedule.webp';
+import tablet from './tablet.webp';
+
+I'm a type 1 diabetic, diagnosed when I was 12, and I built <Project /> to improve my own routine. You tell it what you take and when, and a small teal capsule called Pip asks you at the time. It keeps the plan you were given. It never works out a dose or suggests one.
+
+The repo was a component library from 2024. It became Tend on 18 October 2026, as a web app.
+
+## A server, for a day
+
+A web page can't wake a phone by itself, so the first version had a server: a Cloudflare Worker with one Durable Object for each device. It held a list of times and made-up ids, set an alarm for the next one, and sent an encrypted push when it rang. It never saw the name of a medicine. The page filled in the words on the phone.
+
+It worked, and it was still a server that had to be up at 7:45 in the morning. The next day I rebuilt the app in Kotlin, where the phone sets the alarm itself, and deleted the Worker. There's no account now and nothing to keep running.
+
+## One alarm at a time
+
+The Android app doesn't schedule the week. It arms one exact alarm, for whichever comes first: the next dose, a follow-up or a refill check. When it rings, the app posts what's due and arms the next one. Logging a dose, changing a meal time or restarting the phone all go through the same function, so there's never a second alarm to forget about.
+
+If the phone was off when a dose came round, anything from the last 20 minutes is posted when it's back. Older doses wait on the Today screen instead, because a stack of old notifications isn't a reminder.
+
+## Fifty-six reminders
+
+An iPhone doesn't run an app at an exact time. It takes a list of notifications ahead of time, and keeps the soonest 64. Four medicines with their follow-ups can fill that in days, and past it iOS drops the rest without a word.
+
+So Tend plans three weeks, decides what's worth a place, and stops at 56:
+
+```swift
+func armable(_ all: [Reminder], after now: Date, limit: Int, followUpDays: Int = 2) -> [Reminder] {
+    let cut = now.addingTimeInterval(Double(followUpDays) * 86_400)
+    return Array(all.filter { $0.at > now && (!$0.followUp || $0.at < cut) }.prefix(limit))
+}
+```
+
+Follow-ups only get a place for the next two days, since the list is made again whenever you open the app or log a dose. The spare places go to refills, a time zone question, and one last notification a minute after the 56th: "Open Tend to keep reminders going". If the list ever runs out, it says so.
+
+## A meal is the time
+
+Insulin goes with food, so storing 7:45 would be wrong the first morning breakfast is late. A dose points at a meal and how long before it, with its own number of units. Your meal times live in one place, and everything tied to them follows.
+
+<Annotated
+  src={schedule}
+  alt="The last step of adding Apidra: every day, 15 minutes before breakfast at 7:45 AM, 14 units, before lunch at 1:15 PM, 8 units, and before dinner at 8:15 PM, 6 units"
+  caption="Checking a medicine before it's saved, on an iPhone."
+  marks={[
+    { x: 7.8, y: 28, w: 49.4, h: 7.2, note: 'What is stored: the meal, and how long before it' },
+    { x: 7.8, y: 35.9, w: 15.6, h: 5.8, note: 'What it works out to today. Move breakfast and this moves' },
+    { x: 74.6, y: 31.2, w: 17.6, h: 7.8, note: 'Each meal has its own number of units' },
+  ]}
+/>
+
+You can also type it the way a prescription does. `Metformin 500mg 1-0-1 after food x 10 days` becomes breakfast and dinner, after food, for ten days. It knows BD, TDS, HS and SOS, and the camera can read the line off a label.
+
+## Late isn't missed
+
+A dose stays the current one for up to two hours, or until the next group is due, but never less than 45 minutes. After that it isn't marked as missed. It moves to Not logged yet and waits for you to say what happened, because the app can't tell a skipped dose from one you took and didn't tap.
+
+<DeviceSwitch
+  ground="#0D1328"
+  time="8:55"
+  date="Sat Dec 26"
+  views={[
+    { label: 'iPhone', kind: 'phone', src: phone, alt: 'Tend on an iPhone in dark mode: a dinner dose 40 minutes late with Take and Took it at 8:15 PM, and two lunch doses under Not logged yet, each with Taken on time and Skipped' },
+    { label: 'iPad', kind: 'tablet', src: tablet, alt: 'Tend on an iPad in dark mode: the same late dinner dose across the top, the two lunch doses side by side, and the week, refills and courses in a column on the right' },
+  ]}
+  caption="Dinner is 40 minutes late and lunch was never logged."
+/>
+
+Taking it late is one tap too, for now or for the time it was due. The numbers in History are what you told it, and there's no streak to lose.
+
+## The same rules, twice
+
+The two apps share no code. Compose and SwiftUI each draw their own platform's sheets, menus and tab bar, and the iPhone app uses Liquid Glass because the system does. What they share is the rules: when a dose is due, what a shorthand line means, how long the supply lasts. Those are written once in Kotlin and once in Swift, with tests on both sides, and a backup made on one opens on the other.
+
+Pip is drawn in code in both. The eyes run on springs, so they overshoot a little when they look at something, and you can [play with Pip](https://ashwin.co.in/labs/pip) in my labs.
+
+## Rough edges
+
+- **Not on the stores.** Android gets an APK. The iPhone build is unsigned, so you sign it with your own Apple account, and a free one needs that again every seven days.
+- **Focus can hide it.** On an iPhone the reminders are ordinary notifications, so a Focus silences them unless you let Tend through.
+- **Fifty-six at a time.** With a lot of medicines you have to open the iPhone app now and then.
+- **It only knows what you tell it.** It doesn't check interactions or doses, and it isn't medical advice.

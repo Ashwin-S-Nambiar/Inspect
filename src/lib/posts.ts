@@ -88,6 +88,8 @@ const tagNames: Record<string, string> = {
   chit: 'Chit',
   loka: 'Loka',
   kite: 'Kite',
+  tend: 'Tend',
+  swiftui: 'SwiftUI',
   microdose: 'Microdose',
   manifesto: 'Manifesto',
   'thoughtful-site': 'Thoughtful Engineering',
