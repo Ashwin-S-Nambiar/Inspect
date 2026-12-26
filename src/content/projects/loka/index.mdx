@@ -2,7 +2,7 @@
 title: Loka
 dek: "The Clear Sky landing, static docs, public Marketplace, and the move from floating windows over /world into a tabbed app shell at /app."
 date: 2026-11-22T12:00:00+05:30
-updated: 2026-12-20
+updated: 2026-12-26
 kind: project
 tags: [loka, react]
 project:
@@ -15,6 +15,7 @@ project:
     href: https://thoughtful.site
     icon: thoughtful
   live: https://loka.ygpt.dev
+  repo: https://github.com/Warlord-K/loka
   stack: [Next.js 16, React 19, Tailwind CSS 4, Motion 15, React Flow 13, Tauri, SwiftUI]
 thumb: ./thumb.png
 hero:
@@ -33,6 +34,8 @@ import workspace from './workspace.webp';
 <Project /> is <Company />'s workspace for teams of AI coding agents. Each agent keeps one long conversation, picks up tasks, gets them reviewed and opens the pull request. I started with the public side — the landing, sign-in pages, docs, 404 and later the public Marketplace — then rebuilt the inside from floating windows over a pixel town into a full tabbed app at `/app`, and redesigned the iPhone and iPad app to match.
 
 The first pass went out in November 2026 on Next.js 16 and React 19.3; December brought Tailwind CSS 4, Motion 15, React Flow 13 and the move from `/world` to `/app`.
+
+The free Mac app is [open source](https://github.com/Warlord-K/loka) under the AGPL. It runs everything locally for one person on one Mac, and it has the app side of this write-up: the tabs and splits, Home, Workspaces and the tab strip. Two differences: the shell still opens at `/world` there, and its `Glide` doesn't have the `offsetParent` fix below yet. The landing, docs, sign-in pages and iPhone app aren't part of the repo.
 
 The sign-in pages are their own layout at each size: a sheet over a short band of town on a phone, and two columns from desktop up, now with pixel display headings and Google sign-in.
 
