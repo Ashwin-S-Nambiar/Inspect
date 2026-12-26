@@ -109,7 +109,7 @@ On a phone on its side, the text and the bricks sit in two columns with a smalle
 
 Under the paragraph are the last thing I played on Spotify and the last thing I watched on Simkl. The site is a static Vite build, so two small Vercel functions fetch them. One trades a Spotify refresh token for the current or [last played track](/notes/last-played-not-nothing/). The other passes through [simkl-api](https://github.com/Ashwin-S-Nambiar/simkl-api), a small server of mine that [finds the newest thing](/notes/from-trakt-to-simkl/) in my Simkl history. The browser never calls either service, and neither is in the prerendered HTML: they drop in once the data is there and the artwork has loaded, or after 1.2 seconds without it.
 
-They were two lines of text at first, with a card that opened when you hovered a title. On a phone there was nothing to hover, so the chips were just links. Now each one is a toy brick, after [ozzyx's lego island](https://www.ozzyx.xyz/craft/try/lego), and you press it. That works the same with a finger, a mouse and a keyboard.
+They were two lines of text at first, with a card that opened when you hovered a title. On a phone there was nothing to hover, so the chips were just links. Now each one is a toy brick. They started from <Tool href="https://www.ozzyx.xyz/craft#lego">ozzyx's lego island</Tool>, which I made responsive and gave more to press, and they work the same with a finger, a mouse and a keyboard.
 
 <Clip
   src={bricks}
