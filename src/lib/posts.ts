@@ -87,6 +87,7 @@ const tagNames: Record<string, string> = {
   quizzme: 'QuizzMe',
   chit: 'Chit',
   loka: 'Loka',
+  kite: 'Kite',
   microdose: 'Microdose',
   manifesto: 'Manifesto',
   'thoughtful-site': 'Thoughtful Engineering',

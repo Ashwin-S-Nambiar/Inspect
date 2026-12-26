@@ -1,0 +1,108 @@
+---
+title: Kite
+dek: "A race through Wikipedia, drawn as an orienteering map. The hard part was one small number: the fewest clicks a leg can be done in, which has to be true or the game isn't fair."
+date: 2026-12-26T21:00:00+05:30
+kind: project
+tags: [kite, react, svg]
+project:
+  name: Kite
+  icon: ../../../assets/projects/kite.svg
+  about: "A race through Wikipedia, from checkpoint to checkpoint, using only the links."
+  made: 2024, rebuilt in 2026
+  live: https://kite.ashwin.co.in
+  repo: https://github.com/Ashwin-S-Nambiar/Kite
+  stack: [React 19, TypeScript 7, Vite 8, Tailwind CSS 4, DOMPurify 3]
+thumb: ./thumb.png
+hero:
+  image: ./hero.webp
+  alt: "Kite on a desktop, just after a checkpoint: a card says Checkpoint 2, clock paused, with the punch card, a leg time of 1:17, 3 clicks against a shortest of 2 and a Keep going button, over the map and the Comics article"
+---
+
+import Annotated from '../../../components/Annotated.astro';
+import DeviceSwitch from '../../../components/DeviceSwitch.astro';
+import card from './card.webp';
+import desktop from './desktop.webp';
+import phone from './phone.webp';
+
+<Project /> gives you a start, two checkpoints and a finish, all of them <Tool href="https://en.wikipedia.org">Wikipedia</Tool> articles, and you get from one to the next by the links in the text. The repo was a Markdown editor from 2024. It became Kite in October 2026.
+
+The look comes from orienteering, where you run between checkpoints with a map and a card you punch at each one. Most of the work is underneath it, in making sure a course is fair.
+
+## A number that has to be true
+
+Every leg says the fewest clicks it can be done in. If that number is wrong the whole game is, so nothing in the app guesses it. A script finds it ahead of time and the courses ship as a file.
+
+It starts from 180 articles most people know, shuffles them, and measures from one to the next:
+
+- **One click.** Is the target linked from this page, by its own name or by any redirect that leads to it?
+- **Two.** Wikipedia can say which of this page's links have a link to the target, 50 pages at a time. It counts links the game removes, like the ones in an infobox, so every match gets opened and checked.
+- **Three.** The same question again, from up to 14 of this page's links.
+
+It only looks for three once one and two have been ruled out, so a three really is the shortest. A leg you can do in one click is thrown out, and so is one it can't solve in three. That left 60 courses: 116 legs of two clicks and 64 of three.
+
+It asks Wikipedia for one thing every 340 ms and keeps every answer on disk, so a run that stops halfway carries on from where it was.
+
+## One file decides what a link is
+
+An article arrives with a lot of links nobody should win by: infoboxes, footnotes, picture captions, the navigation boxes at the bottom, the whole of See also. The game takes them out, and the script has to take out exactly the same ones, or it would count a route you can't tap.
+
+So they share the file that does it. The script reads a page in Node, the app reads it in the browser, and both end up here:
+
+```ts
+export function playable(doc: Document): Set<string> {
+  strip(doc);
+  const out = new Set<string>();
+  for (const a of doc.querySelectorAll('a')) {
+    const t = targetOf(a);
+    if (t) out.add(t);
+  }
+  return out;
+}
+```
+
+`targetOf` drops red links, files, categories and anything that leaves Wikipedia, and takes off the `#section` at the end. Redirects are settled on arrival: the page names its real title in a `dc:isVersionOf` tag, and that's what gets compared with the checkpoint. A link with a different name on it still counts if it lands you in the right place.
+
+## Your route and the shortest
+
+Because the script keeps the route it found and not only its length, the end of a run can show both. On a phone they come up as a sheet, and on a desktop as a card over the map you just ran.
+
+<DeviceSwitch
+  ground="#FCFCF8"
+  views={[
+    { label: 'iPhone', kind: 'phone', src: phone, alt: 'Kite on an iPhone after a run: a sheet called Your route and the shortest, with the course map and the articles of each leg under it' },
+    { label: 'Desktop', kind: 'desktop', src: desktop, alt: 'Kite on a desktop after a run: Your route and the shortest in a card over the map, with the articles of each leg listed twice, yours and the shortest' },
+  ]}
+  caption="Leg 2 went through Scandinavia. It didn't have to."
+/>
+
+## Pins from a title
+
+In orienteering each checkpoint has its own punch, so the holes in your card prove you were there. Here the pattern is worked out from the article's title: a small hash picks four to six of nine spots. Nothing is stored, and the same article punches the same holes on everyone's card.
+
+<Annotated
+  src={card}
+  alt="The card at the end of a run from Cat to Samurai: four boxes with their own pin patterns, and a table with the clicks, the shortest and the time of each leg"
+  caption="A finished card, captured at 3x."
+  marks={[
+    { x: 27.2, y: 12, w: 22.4, h: 23.3, note: 'Vikings always punches these four pins' },
+    { x: 45.8, y: 28.6, w: 3.6, h: 6, note: 'A control code from the same title. They run from 31 to 99, and two on one card never match' },
+    { x: 50.8, y: 55.4, w: 8, h: 10.4, note: 'Orange when the leg was done in the fewest clicks it can be' },
+  ]}
+/>
+
+## A map that fits any box
+
+The map is an SVG drawn from the course's id. The checkpoints, hills, woods and lake take their numbers from one seeded generator, always in the same order. They're placed as fractions of the box, so the strip on a phone and the half of a desktop show the same course at different shapes. The [map is on its own](https://ashwin.co.in/labs/course-map) in my labs, where you can type a word and get one.
+
+## When the clock runs
+
+The clock is for reading and choosing, so it only runs then. It starts when the article has loaded, not when you tap the link, and stops when you switch tabs. At a checkpoint it stops until you press Keep going, so there's time to look at the leg you just ran.
+
+What's saved is the time so far and the moment the clock last started. Close the tab in the middle of a leg and it picks up from there.
+
+## Rough edges
+
+- **Wikipedia moves.** A course is measured once. If someone adds a link tomorrow, a leg could get shorter than it says.
+- **Sixty days.** After 60 courses the daily one starts again from the first.
+- **Honest cards.** A card is a link with your clicks and times in it, and nothing checks them. There's no server, so there's no leaderboard either.
+- **Long tables.** A wide table scrolls sideways on a phone, and its links go with it.
