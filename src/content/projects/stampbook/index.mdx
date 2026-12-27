@@ -16,7 +16,7 @@ project:
 thumb: ./thumb.png
 hero:
   image: ./hero.webp
-  alt: "Stampbook open on a desktop: a map of north India with pins for Delhi, Jaipur and Kolkata on the left page, and a round red, a boxed blue and an octagonal green stamp on the visa page on the right"
+  alt: "Stampbook open on a desktop: a map of north India with pins for Delhi, Agra, Kolkata, Jaipur and Mount Abu on the left page, and five red, green and blue stamps in different shapes on the visa page on the right"
 ---
 
 import Annotated from '../../../components/Annotated.astro';
@@ -32,8 +32,8 @@ The book closes on a phone. The two pages become one, with the map on top and th
 <DeviceSwitch
   ground="#1D2A47"
   views={[
-    { label: 'iPhone', kind: 'phone', src: phone, alt: 'Stampbook on an iPhone: the passport as one page, the map of north India on top and the three stamps underneath' },
-    { label: 'Desktop', kind: 'desktop', src: desktop, alt: 'Stampbook on a desktop: the open passport with the map, the three stamps and the machine readable line' },
+    { label: 'iPhone', kind: 'phone', src: phone, alt: 'Stampbook on an iPhone: the passport as one page, the map of north India on top and the five stamps underneath' },
+    { label: 'Desktop', kind: 'desktop', src: desktop, alt: 'Stampbook on a desktop: the open passport with the map, the five stamps and the machine readable line' },
   ]}
   caption="The same passport on a phone and a desktop."
 />
@@ -86,13 +86,13 @@ export function design(trip) {
 
 <Annotated
   src={stamps}
-  alt="the three sample stamps up close: a round red Delhi stamp, a boxed blue Kolkata stamp and an octagonal green Jaipur stamp with a filled band, each tilted a little differently, their ink worn and speckled"
-  caption="The three sample trips, at 3x."
+  alt="four of the sample stamps up close: a round red Delhi stamp, an oval green Agra stamp, a boxed blue Kolkata stamp and a notched green Jaipur stamp with a filled band, each tilted a little differently, their ink worn and speckled"
+  caption="Four of the five sample trips, at 3x."
   marks={[
-    { x: 13.4, y: 4.6, w: 25.7, h: 41.1, note: 'Round and red: shape and ink both come from the hash' },
-    { x: 64, y: 8, w: 29.7, h: 33.6, note: 'Its own small tilt and nudge off the grid' },
-    { x: 12.4, y: 57.7, w: 29, h: 36.4, note: 'One of six shapes, the same one every time this trip is drawn' },
-    { x: 27.4, y: 66.7, note: 'Worn ink: SVG noise, seeded per trip' },
+    { x: 13.4, y: 4.3, w: 25.7, h: 41.1, note: 'Round and red: shape and ink both come from the hash' },
+    { x: 63.5, y: 6.6, w: 29.9, h: 34.2, note: 'One of six shapes, the same one every time this trip is drawn' },
+    { x: 63.4, y: 57.6, w: 29.1, h: 36.4, note: 'Its own small tilt and nudge off the grid' },
+    { x: 88, y: 67.5, note: 'Worn ink: SVG noise, seeded per trip' },
   ]}
 />
 
@@ -103,10 +103,10 @@ The text on a stamp has to fit whatever the place is called. Stampbook doesn't m
 The foot of a passport's photo page has a machine readable zone: capital letters, digits and runs of `<`. Stampbook's map page ends with one, and it's real data:
 
 ```
-P<DAYS<<003<<KM<<02660<<<<<<<<<<<<<<<<
+P<DAYS<<005<<KM<<03098<<<<<<<<<<<<<<<<
 ```
 
-Days are every day you were away, counting the first and the last, added across every trip. Kilometres are the great circle distance from each trip to the next in date order, with the haversine formula and the Earth's diameter, 12,742 km. Delhi to Kolkata to Jaipur is 2,660. An entry has its own visa line, the country's three letter code, the place with anything that isn't a letter turned into `<`, and the date you arrived.
+Days are every day you were away, counting the first and the last, added across every trip. Kilometres are the great circle distance from each trip to the next in date order, with the haversine formula and the Earth's diameter, 12,742 km. Delhi, Agra, Kolkata, Jaipur and Mount Abu, in that order, come to 3,098. An entry has its own visa line, the country's three letter code, the place with anything that isn't a letter turned into `<`, and the date you arrived.
 
 ## Photos that fit in a browser
 
