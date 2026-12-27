@@ -2,6 +2,7 @@
 title: Tend
 dek: "A medicine reminder I built for my own routine. It has been a web app with a server, an Android app without one, and now an iPhone app too. Most of the work was making sure the reminder comes."
 date: 2026-12-26T21:30:00+05:30
+updated: 2026-12-27
 kind: project
 tags: [tend, swiftui, kotlin]
 project:
@@ -19,7 +20,11 @@ hero:
 ---
 
 import Annotated from '../../../components/Annotated.astro';
+import Clip from '../../../components/Clip.astro';
 import DeviceSwitch from '../../../components/DeviceSwitch.astro';
+import juggle from './juggle.mp4';
+import jugglePoster from './juggle.webp';
+import juggleSlow from './juggle-slow.mp4';
 import phone from './phone.webp';
 import schedule from './schedule.webp';
 import tablet from './tablet.webp';
@@ -94,6 +99,26 @@ Taking it late is one tap too, for now or for the time it was due. The numbers i
 The two apps share no code. Compose and SwiftUI each draw their own platform's sheets, menus and tab bar, and the iPhone app uses Liquid Glass because the system does. What they share is the rules: when a dose is due, what a shorthand line means, how long the supply lasts. Those are written once in Kotlin and once in Swift, with tests on both sides, and a backup made on one opens on the other.
 
 Pip is drawn in code in both. The eyes run on springs, so they overshoot a little when they look at something, and you can [play with Pip](https://ashwin.co.in/labs/pip) in my labs.
+
+## The first second
+
+Pip opens the app with the day stacked on its head: sunrise, afternoon, evening and night. It throws them, and each lands on the thing it stands for. On the first open that's the four steps of setup. After that it's the day's doses, so the sunrise drops onto breakfast.
+
+<Clip
+  src={juggle}
+  poster={jugglePoster}
+  length={3.4}
+  slow={{ src: juggleSlow, rate: 0.25 }}
+  label="Two iPhones opening Tend at the same moment. On both, Pip stands with four shapes stacked on its head and throws them. On the left they land on the four steps of setup, and on the right they land on the doses listed on the Today screen"
+  caption="The first open on the left, every open after it on the right."
+  cues={[
+    { from: 0.1, to: 0.55, text: 'The launch picture and the first frame are the same tower, so nothing jumps' },
+    { from: 0.6, to: 1.15, text: 'Pip throws, and the screen underneath is already coming in' },
+    { from: 1.15, to: 1.7, text: 'Each shape lands on its step, or on its dose' },
+  ]}
+/>
+
+A launch animation on a reminder has to stay out of the way. Today starts to show 270 ms in, and the last shape lands by 700. The shapes and Pip are drawn on one canvas over the app, while the real icons underneath stay hidden until theirs arrives. With reduced motion on, the screen just fades in.
 
 ## Rough edges
 
