@@ -60,7 +60,7 @@ return {
 
 `bulge` is `1 - 4(p - 0.5)²`, so a card sits furthest out at the middle of the screen. It banks to follow the curve's slope, at 45% of the true angle and never more than 9°, and grows by 6% at the top of the bulge. How far the curve bows out isn't fixed either: a 16 step binary search finds the largest bow whose rotated, scaled cards still fit the room beside the paragraph, so a narrow window gets a flatter curve rather than cards off the edge.
 
-The speed is set by the screen, not in pixels: a card takes 18 seconds to cross, however tall the window is. Cards that leave the run pause their video until they come back.
+The speed is set by the screen: a card takes 18 seconds to cross, however tall the window is. Cards that leave the run pause their video until they come back.
 
 ## Slowing down when you look
 

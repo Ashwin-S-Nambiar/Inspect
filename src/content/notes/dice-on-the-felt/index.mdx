@@ -1,6 +1,6 @@
 ---
 title: Dice that sit on the felt
-dek: Tenzies went from flat squares to CSS cubes to real 3D dice in three.js. The hard part was not the 3D. It was making ten red dice look like they are lying on the same green table.
+dek: Tenzies went from flat squares to CSS cubes to real 3D dice in three.js. The hard part was making ten red dice look like they are lying on the same green table.
 date: 2026-09-27T10:00:00+05:30
 updated: 2026-10-12
 kind: deep dive
@@ -36,7 +36,7 @@ import roll from './roll.mp4';
 import rollPoster from './roll-poster.jpg';
 import webgl from './webgl.webp';
 
-<Project /> is ten dice. You hold the ones that match and roll the rest until all ten show the same number. The first version, from 2024, drew each die as a bright red square with white dots that spun flat on the page when you rolled, and a held die turned white. It worked, and it looked like a form.
+<Project /> is ten dice. You hold the ones that match and roll the rest until all ten show the same number. The first version, from 2024, drew each die as a bright red square with white dots that spun flat on the page when you rolled, and a held die turned white. It worked, but it looked more like a form than a game.
 
 For the rebuild the page became the felt of a dice tray: deep petrol green with a grain and a soft vignette. Casino red dice with ivory pips, kept from the first version, and held dice turn ivory with ink pips, the old "white means held" in better colours. That settled the look. Then the dice had to actually look like dice.
 
@@ -62,7 +62,7 @@ So the dice moved to three.js. `RoundedBoxGeometry` gives a cube with properly r
 
 ## One canvas, ten buttons
 
-The dice are not ten canvases. There is one `WebGLRenderer` with an orthographic camera, laid over the whole board, and it draws all ten dice in one scene.
+There is one `WebGLRenderer` with an orthographic camera, laid over the whole board, and it draws all ten dice in one scene.
 
 Underneath it the dice are still ten ordinary `<button>` elements in a CSS grid. They take every click, tap and key press, they carry the labels screen readers read out ("Die 3, four, held"), and CSS still decides the layout, including ten in a row on a short landscape phone. The canvas has `pointer-events: none` and just measures where each button is and draws a die there. The camera is orthographic so one unit is one CSS pixel and no die is bigger for being nearer the middle.
 
@@ -72,7 +72,7 @@ The canvas is also bigger than the board by 0.7 of a die on every side, because 
   If the renderer cannot start, or the browser drops the context later, the board switches to flat CSS dice. Same buttons, same game, just no 3D.
 </Aside>
 
-## Three lights and a shadow that is not a shadow
+## Three lights and a fake shadow
 
 <Annotated
   src={close}
@@ -88,7 +88,7 @@ The canvas is also bigger than the board by 0.7 of a die on every side, because 
   ]}
 />
 
-The scene has three lights. A hemisphere light is warm white from above and felt teal from below, so the undersides of the dice pick up the table instead of going to black. A strong key light comes from the top left. A weak teal fill comes from the bottom right. That is the whole rig.
+The scene has three lights. A hemisphere light is warm white from above and felt teal from below, so the undersides of the dice pick up the table instead of going to black. A strong key light comes from the top left. A weak teal fill comes from the bottom right.
 
 There is no shadow map. Each die button has a `.shade` span behind the canvas: a radial gradient in a dark felt colour, nudged down and to the right. It is cheaper than a shadow map, softer, and I can tune it in CSS. The trick is keeping it in step with the 3D die. When a die rolls, its shade shrinks and fades as the die lifts, using the same keyframe offsets as the hop in the renderer:
 
@@ -114,7 +114,7 @@ This was the fiddly part. The red I wanted on screen is the red of the palette. 
 
 So the lights were tuned by measuring. Render the board, read the pixels in the middle of a flat face, compare them to the palette, adjust, repeat. The material ended up darker than the colour you see (`#c2101f` in, about `rgb(192, 42, 47)` out), and the ivory landed at about `rgb(240, 235, 215)`. Now a die face is the same red as the dice in the icon and the 404.
 
-Colours are also not baked into textures. Each face texture is just a mask of where the pips are, and a few lines patched into three's shader mix a body colour and a pip colour from uniforms:
+The colours stay out of the textures. Each face texture is just a mask of where the pips are, and a few lines patched into three's shader mix a body colour and a pip colour from uniforms:
 
 ```js
 diffuseColor.rgb = mix( uBody, uPip * ( 0.78 + 0.22 * texel.g ), texel.r );

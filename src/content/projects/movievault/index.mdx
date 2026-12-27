@@ -1,6 +1,6 @@
 ---
 title: MovieVault
-dek: A streaming guide built around a shelf of DVD cases. Underneath it is a spring written by hand, a set of rules for seasons hundreds of episodes long, and a lot of care about what TMDB is doing right now.
+dek: A streaming guide built around a shelf of DVD cases. It has a spring written by hand, a set of rules for seasons hundreds of episodes long, and a way of knowing when TMDB is down.
 date: 2026-09-17T21:05:00+05:30
 updated: 2026-10-05
 kind: project
@@ -79,7 +79,7 @@ The groups that pass are ranked by type, with Latin script names ahead of the re
 
 The other seven are partial orders, like Netflix's 131 episodes or the six Blu-ray boxes, and fail on the count straight away. So Bleach's graph has 20 rows: sixteen for the old 366 episode season and four for Thousand-Year Blood War. Episodes with fewer than 3 votes are drawn hollow and left out of the averages.
 
-When no group passes, the season is cut wherever more than 56 days went by between two episodes airing, which is usually a broadcast break. Anything still longer than 60 is cut into runs of 25. Those parts are called "Season 1 · Part 2" rather than pretending to be arcs.
+When no group passes, the season is cut wherever more than 56 days went by between two episodes airing, which is usually a broadcast break. Anything still longer than 60 is cut into runs of 25. Those parts are just called "Season 1 · Part 2", since they aren't arcs.
 
 Anime that restart their numbering each season also get a running number, worked out by adding up the seasons before, so season 2 episode 1 can read as #26. To draw the graph without the fan groups, every season has to be fetched. TMDB lets one request append up to 20 sub resources, so the seasons come in batches of 20, and each season goes straight into the cache for when you open it.
 

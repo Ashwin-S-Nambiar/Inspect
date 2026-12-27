@@ -1,6 +1,6 @@
 ---
 title: Tenzies
-dek: A dice game I first built while learning React, rebuilt as a dice tray. The rules are the same. The dice are real, every hold is a commitment, and the game tells you where you stand before you roll.
+dek: A dice game I first built while learning React, rebuilt as a dice tray. The rules are the same, but the dice tumble in 3D now and the game tells you where you stand before you roll.
 date: 2026-09-28T13:10:00+05:30
 updated: 2026-10-05
 kind: project
@@ -36,7 +36,7 @@ It worked, and it looked like a form. This rebuild keeps the rules and changes e
 
 The page is now the felt of a dice tray: deep petrol green with a fine grain and a soft vignette, edge to edge. I kept two things from before. The dice are still casino red with ivory pips, and a held die still changes colour, now ivory with ink pips instead of plain white.
 
-The bigger change is that the dice are dice. Each one is a rounded cube in three.js, lit from the top left, with its shadow falling down and to the right on the felt. Getting ten of them to look like they lie [on the same green table](/notes/dice-on-the-felt/) was most of the work.
+The bigger change is the dice. Each one is a rounded cube in three.js, lit from the top left, with its shadow falling down and to the right on the felt. Getting ten of them to look like they lie [on the same green table](/notes/dice-on-the-felt/) was most of the work.
 
 <ClipCompare
   before={{ src: oldRoll, poster: oldPoster, label: '2025' }}
@@ -69,7 +69,7 @@ function settle(game) {
 
 The second `if` ends the game on the roll that locks a mismatch. That would be harsh with nothing on screen, so the line under the dice reads the same state before you roll. Most of the time it just counts: "5 of 10 on fours. Roll the other 5." Hold a die that doesn't match and it warns you instead, and the button turns into Roll anyway.
 
-The loss isn't announced on the click. The roll is already in the air, so the shake, the red ring, the low two-note sound and the buzz wait until the last loose die has landed, about 576 ms plus 26 ms for every die that moved. The result arrives when the dice do.
+The loss isn't announced on the click. The roll is already in the air, so the shake, the red ring, the low two-note sound and the buzz wait until the last loose die has landed, about 576 ms plus 26 ms for every die that moved.
 
 ## Keeping time
 

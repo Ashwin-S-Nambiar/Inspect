@@ -1,6 +1,6 @@
 ---
 title: Manifesto
-dek: "One square of paper folded into a paper plane by painted hands as you scroll. Underneath: a fold engine that moves facets instead of a mesh, washi drawn into a canvas, and nine paintings pinned to points on a 3D sheet."
+dek: "One square of paper folded into a paper plane by painted hands as you scroll. It took a fold engine that moves flat facets, washi drawn into a canvas, and nine paintings pinned to points on a 3D sheet."
 date: 2026-12-21T12:00:00+05:30
 kind: project
 tags: [manifesto, three-js, webgl]
@@ -54,7 +54,7 @@ I rebuilt it in three.js over the next three days. My first version folded a tra
 
 ## A fold is a list of rigid moves
 
-The sheet isn't a mesh that bends. It's a list of flat facets. Each fold splits every facet its crease crosses, and from then on each facet has its own matrix: the part that swings rotates about the crease, the rest stays put. Layers are tracked as an order and drawn a hair apart, `0.0012` units per layer, so a flap that lands on the sheet never pokes through it. When a fold turns a flap over, the order flips with it.
+The sheet is a list of flat facets. Each fold splits every facet its crease crosses, and from then on each facet has its own matrix: the part that swings rotates about the crease, the rest stays put. Layers are tracked as an order and drawn a hair apart, `0.0012` units per layer, so a flap that lands on the sheet never pokes through it. When a fold turns a flap over, the order flips with it.
 
 The plane is eight of those moves after the sheet settles:
 
@@ -94,7 +94,7 @@ The paper is a toon material with the band ramp as its gradient map and tone map
 
 The hands are after Michelangelo's [Creation of Adam](https://en.wikipedia.org/wiki/The_Creation_of_Adam), in the painted look of Shopify's <Tool href="https://www.shopify.com/editions/winter2026">Renaissance Edition</Tool>. God's hand from the fresco was the style reference for all of them. I generated each pose from it with <Tool href="https://fal.ai/models/openai/gpt-image-2.6/sunburst/edit">GPT Image 2.6 Sunburst</Tool>'s edit model in the <Tool href="https://fal.ai/sandbox">fal.ai sandbox</Tool>: a pinch, a flat palm, a grip and a release for the right hand and the left, and God's reach for the end. That's nine paintings, each a WebP with the background cut away.
 
-A painting means nothing to the scene until it has coordinates. Each one carries four numbers measured on the image: where the fingertip is, where the wrist is, where the arm leaves the frame, and how long the arm is in pixels.
+The scene needs coordinates to place a painting, so each one carries four numbers measured on the image: where the fingertip is, where the wrist is, where the arm leaves the frame, and how long the arm is in pixels.
 
 <Annotated
   src={pinch}
@@ -133,7 +133,7 @@ A change of grip in the air hangs both paintings from that shared wrist and cros
 
 ## Touching the paper
 
-Two moments sell the hands being in the room. On the first scroll, the right palm sweeps across the printed line, and the ink goes under it: a mask on the text whose edge follows the palm's projected position and angle.
+Two moments make the hands look like they're touching it. On the first scroll, the right palm sweeps across the printed line, and the ink goes under it: a mask on the text whose edge follows the palm's projected position and angle.
 
 <Clip
   src={wipe}

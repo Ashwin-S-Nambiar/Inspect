@@ -35,7 +35,7 @@ The models make the pictures. Most of my work is everything around a generation:
 
 ## The landing, as the studio
 
-Because Microdose spans four different editors, the landing skips generic marketing frames and walks straight through the surfaces you actually work in — starting from the premise, meeting Micro and its specialist team, and stepping through story formats, node pipelines, layered canvas edits and publishing.
+Microdose has four editors, so the landing walks through the screens you'd actually work in. It starts from the premise, introduces Micro and its specialist team, then goes through story formats, node pipelines, layered canvas edits and publishing.
 
 <Clip
   src={landing}
@@ -90,7 +90,7 @@ const canConnect = useCallback(
 
 ## Layers that stay editable
 
-Generated art is a starting point, not the final bitmap. The canvas keeps every generated image as its own layer beneath real paint layers, masks and text, so hand edits never get flattened away and Micro can draw onto the canvas beside you without overwriting the layers you already touched.
+The canvas keeps every generated image as its own layer beneath real paint layers, masks and text, so hand edits never get flattened away and Micro can draw onto the canvas beside you without overwriting the layers you already touched.
 
 <Annotated
   src={canvas}
@@ -107,11 +107,11 @@ Generated art is a starting point, not the final bitmap. The canvas keeps every 
 
 Micro's runs stream their events, and a long one can outlast a train tunnel. When the stream drops, the agent reconnects and asks for events after the last one it saw, so nothing repeats and nothing is lost. If the browser is offline or the tab is hidden, it waits for the network instead of burning retries. Otherwise it backs off a second longer each time, and gives up after five failures in a row.
 
-The team behind Micro is polled rather than streamed: every 4 seconds while it is working, every 10 when idle, and not at all in a hidden tab. If a poll finds a run still active on the server and nothing running here, after a reload or a crash, Micro picks it back up.
+The team behind Micro is polled: every 4 seconds while it is working, every 10 when idle, and not at all in a hidden tab. If a poll finds a run still active on the server and nothing running here, after a reload or a crash, Micro picks it back up.
 
 ## One grammar across three apps
 
-Creators move between a comic on the web, the Tauri Mac wrapper and the SwiftUI iPhone app, and they refer to their own work inside Micro's chat. Rather than inventing a rich-text schema per platform, every reference serializes into the plain message string using the same grammar Flow prompts already spoke:
+Creators move between a comic on the web, the Tauri Mac wrapper and the SwiftUI iPhone app, and they refer to their own work inside Micro's chat. Every reference is saved inside the plain message string, in the grammar Flow prompts already used:
 
 ```ts
 export const MENTION_RE =

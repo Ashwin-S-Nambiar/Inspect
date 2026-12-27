@@ -31,7 +31,7 @@ import ios from './ios.webp';
 import phone from './phone.webp';
 import workspace from './workspace.webp';
 
-<Project /> is <Company />'s workspace for teams of AI coding agents. Each agent keeps one long conversation, picks up tasks, gets them reviewed and opens the pull request. I started with the public side — the landing, sign-in pages, docs, 404 and later the public Marketplace — then rebuilt the inside from floating windows over a pixel town into a full tabbed app at `/app`, and redesigned the iPhone and iPad app to match.
+<Project /> is <Company />'s workspace for teams of AI coding agents. Each agent keeps one long conversation, picks up tasks, gets them reviewed and opens the pull request. I started with the public side: the landing, sign-in pages, docs, a 404 and later the public Marketplace. Then I rebuilt the inside, from floating windows over a pixel town into a full tabbed app at `/app`, and redesigned the iPhone and iPad app to match.
 
 The first pass went out in November 2026 on Next.js 16 and React 19.3; December brought Tailwind CSS 4, Motion 15, React Flow 13 and the move from `/world` to `/app`.
 
@@ -52,7 +52,7 @@ The sign-in pages are their own layout at each size: a sheet over a short band o
 
 The landing is long, and the first version had a bad reload: refresh partway down and the hero painted while the HTML streamed in, then the page jumped to where you were. The clouds shifted too, and the navbar faded a shadow in as you scrolled.
 
-The first fix kept the scroll position per tab and held the body back until enough of the page had arrived to restore it in one frame. A day later the landing became prerendered and cached, each scene renders finished on the server and only starts playing once it scrolls into view, and stills sit under the live canvases so nothing pops in. When the hero and tour mockups were modernized to mirror `/app` — opening on a live workspace bake-off and stepping through chat, workspaces, folders, terminal, browser, pages, inbox and tasks — the mockup scale calculation moved out of an effect so reloads never flash at the wrong size. The clouds are static and the navbar keeps one border.
+The first fix kept the scroll position per tab and held the body back until enough of the page had arrived to restore it in one frame. A day later the landing became prerendered and cached, each scene renders finished on the server and only starts playing once it scrolls into view, and stills sit under the live canvases so nothing pops in. Later I redrew the hero and tour mockups to match `/app`. They open on a live workspace bake-off and step through chat, workspaces, folders, terminal, browser, pages, inbox and tasks, and their scale is no longer worked out in an effect, so a reload never flashes them at the wrong size. The clouds are static and the navbar keeps one border.
 
 ## A waitlist that never moves the page
 
@@ -76,7 +76,11 @@ The public Marketplace joined under the same Clear Sky banner: skills, MCP tools
 
 ## From floating windows to `/app`
 
-Inside, Loka started as floating windows over a pixel town at `/world`. The first pass put buttons, tabs, pills, modals and titles into shared primitives and gave agents pixel portraits instead of emoji. By December, the app outgrew floating windows and moved to `/app` as a full workspace shell: a left app rail, resizable split tabs and tab groups with saved splits and session restore, a one-screen Home with a prompt box and away digest, keyboard-triaged Inbox (`J`/`K` to move, `E` to clear), a global Chat search drawer with typed filter chips (`from:`, `in:`, `has:`, `mentions:`), deep Settings search that jumps straight to and highlights the exact control, and shared Workspace boards on React Flow where people and agents work side by side. The pixel town stays one click away as Explore mode, and `/app` adapts down to phones and tablets with its own mobile nav bar.
+Inside, Loka started as floating windows over a pixel town at `/world`. The first pass put buttons, tabs, pills, modals and titles into shared primitives and gave agents pixel portraits instead of emoji. By December the app had outgrown the windows and moved to `/app`.
+
+There's an app rail on the left, and every view opens in a tab you can split, resize or save in a group. Your tabs and splits are restored when you come back. Home is one screen with a prompt box and an away digest. You can clear the Inbox from the keyboard (`J`/`K` to move, `E` to clear). Chat search opens in a drawer with typed filters (`from:`, `in:`, `has:`, `mentions:`), and Settings search jumps to the exact control and highlights it. Workspaces are shared React Flow boards where people and agents work side by side.
+
+The pixel town is still one click away as Explore mode, and `/app` has its own nav bar on phones and tablets.
 
 <Annotated
   src={app}
@@ -89,7 +93,7 @@ Inside, Loka started as floating windows over a pixel town at `/world`. The firs
   ]}
 />
 
-## Measuring pills without lying
+## Measuring the gliding pill
 
 One gliding highlight (`Glide`) follows hover and active state across tabs, menus, sidebars and the command palette. Using `getBoundingClientRect()` broke whenever a menu or modal opened with a scale transform: the pill measured the scaled rect, then rendered inside the same transformed parent and doubled the scale. Walking `offsetParent` instead keeps coordinates in the container's own layout space:
 
@@ -112,7 +116,7 @@ function boxLayoutRect(el: HTMLElement, box: HTMLElement) {
 }
 ```
 
-The tab strip hit a cousin of the same bug: measuring `scrollWidth` blindly counted the `position: absolute` gliding pill and sprouted phantom scroll arrows on short strips. Skipping absolutely positioned children when summing flow width fixed it across every split pane.
+The tab strip had a related bug: `scrollWidth` counted the `position: absolute` pill too, so short strips got scroll arrows they didn't need. Skipping absolutely positioned children when summing flow width fixed it across every split pane.
 
 <Annotated
   src={workspace}
@@ -141,5 +145,5 @@ The SwiftUI app for iPhone and iPad got the same pixel portraits and a calmer in
 ## Rough edges
 
 - **Open Loka is a full page load.** It skips client navigation because `/app` needs its own cross-origin headers.
-- **The landing is heavy.** The live workspace showcase and the eight-view Step Inside tour still carry a lot of interactive DOM, which is why prerendering and zero-flash scaling mattered so much.
-- **`/demo` is a mirror, not a backend.** The public Try the demo route runs an in-browser runtime so anyone can click through `/app` without signing in, which means it has to stay in step with real API changes by hand.
+- **The landing is heavy.** The live workspace showcase and the eight-view Step Inside tour still carry a lot of interactive DOM, which is why it had to be prerendered.
+- **`/demo` is kept up by hand.** The public Try the demo route runs an in-browser runtime so anyone can click through `/app` without signing in. When the real API changes, I have to change the demo to match.

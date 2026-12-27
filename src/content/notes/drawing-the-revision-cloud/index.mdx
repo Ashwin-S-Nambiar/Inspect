@@ -114,7 +114,7 @@ I checked the draw frame by frame when it shipped: it runs clockwise and is done
 
 In the refinement pass on 29 September, the draw became a 220 ms fade. The same pass made project pages load from cached reads and move between each other with view transitions, so a page now arrives almost as you click, and the cloud shows up on every project you open. A fade finishes in a quarter of the time and asks for no attention on the way. The cloud still does its job either way: it is the only red on the page.
 
-## Small things that keep it honest
+## Three small things
 
 - The cloud is a pseudo-element over the row, not a border on it, so the row's own box, padding and hover do not change when it is the newest.
 - It has `pointer-events: none`, so it never steals a click from the release link underneath.
