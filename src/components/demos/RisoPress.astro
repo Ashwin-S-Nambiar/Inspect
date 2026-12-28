@@ -50,6 +50,10 @@ const { caption } = Astro.props;
 
   const FPS = 12;
   const STILL = 1.7;
+  const MAX_SCALE = 2;
+  const MAX_PIXELS = 1_600_000;
+  const BUDGET = 62;
+  const STEP_DOWN = 0.8;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   for (const fig of document.querySelectorAll<HTMLElement>('[data-rp]')) {
@@ -60,12 +64,18 @@ const { caption } = Astro.props;
     const items = [...fig.querySelectorAll('.inks li')];
     let send: ((f: Frame) => void) | null = null;
     let time = STILL;
+    let detail = 1;
 
     const request = () => {
       if (!send) return;
       const rect = holder.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 2) return;
-      const dpr = window.devicePixelRatio || 1;
+      const sharp = Math.min(
+        window.devicePixelRatio || 1,
+        MAX_SCALE,
+        Math.sqrt(MAX_PIXELS / (rect.width * rect.height)),
+      );
+      const dpr = Math.max(Math.min(1, sharp), sharp * detail);
       const width = Math.round(rect.width * dpr);
       const height = Math.round(rect.height * dpr);
       const plates = Number(input('plates')?.value ?? 4);
@@ -90,7 +100,13 @@ const { caption } = Astro.props;
         worker.postMessage({ canvas: offscreen }, [offscreen]);
         let busy = false;
         let waiting: Frame | null = null;
-        worker.onmessage = () => {
+        let late = 0;
+        worker.onmessage = (event: MessageEvent<number>) => {
+          late = event.data > BUDGET ? late + 1 : 0;
+          if (late === 8) {
+            late = 0;
+            detail *= STEP_DOWN;
+          }
           holder.toggleAttribute('data-inked', true);
           busy = false;
           if (waiting) {
@@ -229,6 +245,7 @@ const { caption } = Astro.props;
   }
 
   .inks li {
+    margin: 0;
     display: flex;
     align-items: center;
     gap: 6px;

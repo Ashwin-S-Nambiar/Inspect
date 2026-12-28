@@ -16,6 +16,8 @@ const PAPER = [0xf2, 0xed, 0xe3] as const;
 
 const DENSITY = 0.92;
 
+const STEPS = 180;
+
 export function hash(key: string): number {
   let h = 2166136261;
   for (let i = 0; i < key.length; i++) {
@@ -46,20 +48,24 @@ export function field(w: number, h: number, key: string, cell: number, octaves =
     const rng = rngFor(`${key}:${o}`);
     const grid = new Float32Array(gw * gh);
     for (let i = 0; i < grid.length; i++) grid[i] = rng();
+    const ease = (v: number) => v * v * (3 - 2 * v);
+    const cells = Uint16Array.from({ length: w }, (_, x) => Math.floor(x / size));
+    const across = Float32Array.from({ length: w }, (_, x) =>
+      ease(x / size - Math.floor(x / size)),
+    );
+    const line = new Float32Array(gw);
     for (let y = 0; y < h; y++) {
-      const gy = y / size;
-      const y0 = Math.floor(gy);
-      let fy = gy - y0;
-      fy = fy * fy * (3 - 2 * fy);
+      const y0 = Math.floor(y / size);
+      const fy = ease(y / size - y0);
+      for (let i = 0; i < gw; i++) {
+        const top = grid[y0 * gw + i]!;
+        line[i] = (top + (grid[(y0 + 1) * gw + i]! - top) * fy) * amp;
+      }
+      const row = y * w;
       for (let x = 0; x < w; x++) {
-        const gx = x / size;
-        const x0 = Math.floor(gx);
-        let fx = gx - x0;
-        fx = fx * fx * (3 - 2 * fx);
-        const i = y0 * gw + x0;
-        const top = grid[i]! + (grid[i + 1]! - grid[i]!) * fx;
-        const bot = grid[i + gw]! + (grid[i + gw + 1]! - grid[i + gw]!) * fx;
-        out[y * w + x] += (top + (bot - top) * fy) * amp;
+        const cell = cells[x]!;
+        const left = line[cell]!;
+        out[row + x]! += left + (line[cell + 1]! - left) * across[x]!;
       }
     }
     total += amp;
@@ -69,28 +75,35 @@ export function field(w: number, h: number, key: string, cell: number, octaves =
   return out;
 }
 
+export function grain(w: number, h: number, key: string): Int8Array {
+  const rng = rngFor(`screen:${key}`);
+  const out = new Int8Array(w * h);
+  for (let i = 0; i < out.length; i++) out[i] = (rng() - 0.5) * 36;
+  return out;
+}
+
 export function screen(
   w: number,
   h: number,
   pitch: number,
   angle: number,
-  key: string,
+  noise: Int8Array,
 ): Uint8Array {
   const out = new Uint8Array(w * h);
   const rad = (angle * Math.PI) / 180;
   const c = Math.cos(rad) / pitch;
   const s = Math.sin(rad) / pitch;
-  const rng = rngFor(`screen:${key}`);
   for (let y = 0; y < h; y++) {
+    const row = y * w;
     for (let x = 0; x < w; x++) {
       const u = x * c + y * s;
       const v = y * c - x * s;
       const fu = u - Math.floor(u) - 0.5;
       const fv = v - Math.floor(v) - 0.5;
       const d = fu * fu + fv * fv;
-      const area = d <= 0.25 ? Math.PI * d : 0.785 + ((d - 0.25) / 0.25) * 0.215;
-      const t = area + (rng() - 0.5) * 0.14;
-      out[y * w + x] = Math.max(1, Math.min(255, Math.round(t * 255)));
+      const area = d <= 0.25 ? Math.PI * d : 0.57 + d * 0.86;
+      const t = (area * 255 + noise[row + x]! + 0.5) | 0;
+      out[row + x] = t < 1 ? 1 : t > 255 ? 255 : t;
     }
   }
   return out;
@@ -137,7 +150,12 @@ export interface Press {
   ): void;
 }
 
-let sheet: { key: string; stock: Uint8ClampedArray; starve: Uint8Array[] } | null = null;
+let sheet: {
+  key: string;
+  stock: Uint8ClampedArray;
+  starve: Uint8Array[];
+  noise: Int8Array[];
+} | null = null;
 
 export function createPress(width: number, height: number, pitch: number, scale: number): Press {
   const sheetKey = `${width}x${height}@${scale}`;
@@ -146,49 +164,79 @@ export function createPress(width: number, height: number, pitch: number, scale:
       key: sheetKey,
       stock: paper(width, height, scale),
       starve: INKS.map((ink) => starvation(width, height, ink.name, scale)),
+      noise: INKS.map((ink) => grain(width, height, ink.name)),
     };
   }
-  const { stock, starve } = sheet;
-  const screens = INKS.map((ink) => screen(width, height, pitch, ink.angle, ink.name));
-  const absorb = INKS.map((ink) => ink.rgb.map((c) => (1 - c / 255) * DENSITY));
+  const { stock, starve, noise } = sheet;
+  const screens = INKS.map((ink, k) => screen(width, height, pitch, ink.angle, noise[k]!));
+  const blank = new Uint32Array(stock.buffer);
+  const load = new Uint32Array(width);
+  const density = INKS.map((ink) =>
+    Uint32Array.from({ length: 256 }, (_, a) =>
+      ink.rgb.reduce((packed, c, i) => {
+        const through = 1 - (a / 255) * (1 - c / 255) * DENSITY;
+        return packed | (Math.round(-Math.log(through) * STEPS) << (i * 10));
+      }, 0),
+    ),
+  );
+  const through = Uint32Array.from({ length: 1024 }, (_, d) =>
+    Math.round(Math.exp(-d / STEPS) * 65536),
+  );
   const soft = pitch / 2.5;
+  const rim = Uint8Array.from({ length: 511 }, (_, i) =>
+    Math.round(Math.min(1, Math.max(0, ((i - 255) / 255) * soft + 0.5)) * 255),
+  );
+
+  const pull = (
+    k: number,
+    cov: Uint32Array,
+    y: number,
+    dx: number,
+    dy: number,
+    screened: boolean,
+  ) => {
+    const from = y - dy;
+    if (from < 0 || from >= height) return;
+    const th = screens[k]!;
+    const st = starve[k]!;
+    const ink = density[k]!;
+    const x1 = Math.min(width, width + dx);
+    const start = y * width;
+    const source = from * width - dx;
+    for (let x = Math.max(0, dx); x < x1; x++) {
+      const c = cov[source + x]! >>> 24;
+      if (c === 0) continue;
+      const at = start + x;
+      const a = c === 255 || !screened ? c : rim[c - th[at]! + 255]!;
+      if (a === 0) continue;
+      load[x] = load[x]! + ink[(a * st[at]! * 257 + 32768) >>> 16]!;
+    }
+  };
 
   return {
     width,
     height,
     print(coverage, out, { plates, slip, screened }) {
-      out.set(stock);
+      const sheetOut = new Uint32Array(out.buffer);
       const n = Math.min(plates, INKS.length, coverage.length);
-      for (let k = 0; k < n; k++) {
-        const cov = coverage[k]!;
-        const th = screens[k]!;
-        const st = starve[k]!;
-        const [ar, ag, ab] = absorb[k]!;
-        const dx = Math.round(INKS[k]!.slip[0] * slip);
-        const dy = Math.round(INKS[k]!.slip[1] * slip);
-        for (let y = 0; y < height; y++) {
-          const sy = y - dy;
-          if (sy < 0 || sy >= height) continue;
-          const x0 = Math.max(0, dx);
-          const x1 = Math.min(width, width + dx);
-          for (let x = x0; x < x1; x++) {
-            const c = cov[(sy * width + x - dx) * 4 + 3]!;
-            if (c === 0) continue;
-            const i = y * width + x;
-            let a: number;
-            if (!screened) a = c / 255;
-            else if (c === 255) a = 1;
-            else {
-              a = ((c - th[i]!) / 255) * soft + 0.5;
-              if (a <= 0) continue;
-              if (a > 1) a = 1;
-            }
-            a *= st[i]! / 255;
-            const p = i * 4;
-            out[p] = out[p]! * (1 - a * ar!);
-            out[p + 1] = out[p + 1]! * (1 - a * ag!);
-            out[p + 2] = out[p + 2]! * (1 - a * ab!);
-          }
+      const drawn = coverage.map((c) => new Uint32Array(c.buffer));
+      for (let y = 0; y < height; y++) {
+        load.fill(0);
+        for (let k = 0; k < n; k++) {
+          const [sx, sy] = INKS[k]!.slip;
+          pull(k, drawn[k]!, y, Math.round(sx * slip), Math.round(sy * slip), screened);
+        }
+        const start = y * width;
+        for (let x = 0; x < width; x++) {
+          const d = load[x]!;
+          const p = blank[start + x]!;
+          sheetOut[start + x] =
+            d === 0
+              ? p
+              : 0xff000000 |
+                ((((p >>> 16) & 255) * through[d >>> 20]! + 32768) & 0xff0000) |
+                (((((p >>> 8) & 255) * through[(d >>> 10) & 1023]! + 32768) >>> 16) << 8) |
+                (((p & 255) * through[d & 1023]! + 32768) >>> 16);
         }
       }
     },

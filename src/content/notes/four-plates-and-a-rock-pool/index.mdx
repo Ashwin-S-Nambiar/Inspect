@@ -2,7 +2,7 @@
 title: Four plates and a rock pool
 dek: Riso Tide is a lab on my portfolio, a rock pool going through one tide, printed in four risograph inks. Every frame is four pictures, screened and pulled one at a time, twelve times a second.
 date: 2026-09-21T10:00:00+05:30
-updated: 2026-10-12
+updated: 2026-12-28
 kind: deep dive
 tags: [labs, canvas, riso, motion]
 project:
@@ -45,10 +45,10 @@ So the scene is drawn four times every frame, once per ink, and each drawing is 
 
 A riso ink is either there or not, so a half tone of blue has to be made of dots: big dots where the tone is dark, small ones where it is light. That is a halftone screen, and each ink gets its own screen at its own angle (0°, 75°, 45° and 15°), because four screens at the same angle would lock into a moiré pattern.
 
-The screens are baked once into threshold maps. For every pixel, how much tone does it take before this pixel inks? The maths makes the threshold equal to dot area, so a 40% tone inks 40% of each cell, and a little noise goes in so the dots are not machine perfect. Printing a plate is then one comparison per pixel, softened at the rim of each dot so the dots are round rather than jagged:
+The screens are baked once into threshold maps. For every pixel, how much tone does it take before this pixel inks? The maths makes the threshold equal to dot area, so a 40% tone inks 40% of each cell, and a little noise goes in so the dots are not machine perfect. Printing a plate is then one comparison per pixel, looked up in a small table that softens the rim of each dot, so the dots are round rather than jagged:
 
 ```ts
-a = ((c - th[i]!) / 255) * soft + 0.5;
+const a = rim[c - th[at]! + 255]!;
 ```
 
 The screens are fixed to the sheet, not to the drawing. When the tide moves, the water slides under the dots instead of dragging them along, which is how a printed flipbook looks and what keeps the texture from swimming.
@@ -71,6 +71,6 @@ Take it apart yourself. This is the lab itself, the same rock pool through the s
 
 ## On twos
 
-The lab runs at twelve frames a second. That is how printed and hand drawn animation moves, each drawing held for two frames of a 24 frame second, and the slightly stepped motion is part of the look. It is also what makes a per-pixel press possible at all: four plates, a screen test and three multiplies per pixel per plate, twelve times a second, fits comfortably inside a frame. Sixty would not.
+The lab runs at twelve frames a second. That is how printed and hand drawn animation moves, each drawing held for two frames of a 24 frame second, and the slightly stepped motion is part of the look. It is also what makes a per-pixel press possible at all: four plates, a screen test per pixel for each and three multiplies to lay the ink down, twelve times a second, fits comfortably inside a frame. Sixty would not.
 
 Riso is the look this blog borrows, so it felt right to show what the real thing takes. The two ink covers here are a cartoon of it. Riso Tide is the attempt at the full print.

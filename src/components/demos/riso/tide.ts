@@ -399,10 +399,10 @@ function crab(P: Plates, pose: CrabPose, t: number) {
   fill(P, eyes, { b: 1, p: 1, g: 0.6 });
 }
 
-function seaPath(t: number, offset = 0): Path2D {
+function seaPath(t: number, offset = 0, from = -20): Path2D {
   const path = new Path2D();
-  path.moveTo(-20, -20);
-  path.lineTo(SCENE.w + 20, -20);
+  path.moveTo(-20, from);
+  path.lineTo(SCENE.w + 20, from);
   for (let x = SCENE.w + 20; x >= -20; x -= 16) path.lineTo(x, edge(x, t) + offset);
   path.closePath();
   return path;
@@ -426,14 +426,11 @@ const FOAM = (() => {
   }));
 })();
 
-export function drawTide(P: Plates, t: number) {
-  const { rocks: ROCK_PATHS, pool: POOL_PATH } = outlines();
-  const s = mod(t, LOOP);
+export function drawSand(P: Plates) {
   for (const ctx of P) {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
   }
-
   const all = new Path2D();
   all.rect(-20, -20, SCENE.w + 40, SCENE.h + 40);
   fill(P, all, { y: 0.34, p: 0.05 });
@@ -447,17 +444,30 @@ export function drawTide(P: Plates, t: number) {
     }
   }
   stroke(P, ripples, 6, { y: 0.3, p: 0.05 });
+}
 
-  const ebb = s >= FALL[0] && s < FALL[1] + 1.2 ? 1 : 0.55;
+export function drawTide(P: Plates, t: number) {
+  const { rocks: ROCK_PATHS, pool: POOL_PATH } = outlines();
+  const s = mod(t, LOOP);
+  for (const ctx of P) {
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+
+  const ebb =
+    0.55 + 0.45 * between(FALL[0], FALL[0] + 1.2, s) * (1 - between(FALL[1], FALL[1] + 1.4, s));
+  const top = edge(SCENE.w / 2, t);
   for (const ctx of [P[INDEX.b]!, P[INDEX.p]!]) {
-    const top = edge(SCENE.w / 2, t);
-    const g = ctx.createLinearGradient(0, top - 30, 0, top + 170);
     const strength = (ctx === P[INDEX.b] ? 0.24 : 0.06) * ebb;
-    g.addColorStop(0, `rgba(0,0,0,${strength})`);
+    const { d, f } = ctx.getTransform();
+    const cut = (Math.floor((top - 30) * d + f) - f) / d;
+    ctx.globalAlpha = strength;
+    if (cut > -20) ctx.fillRect(-20, -20, SCENE.w + 40, cut + 20);
+    const g = ctx.createLinearGradient(0, top - 30, 0, top + 170);
+    g.addColorStop(0, '#000');
     g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.globalAlpha = 1;
     ctx.fillStyle = g;
-    ctx.fill(seaPath(t, 170));
+    ctx.fill(seaPath(t, 170, Math.max(-20, cut)));
     ctx.fillStyle = '#000';
   }
 
@@ -620,12 +630,14 @@ export function drawTide(P: Plates, t: number) {
   const grng = rngFor('glints');
   const glints = new Path2D();
   for (let i = 0; i < 40; i++) {
-    const gx = mod(grng() * SCENE.w + s * 30, SCENE.w);
+    const gx = grng() * SCENE.w;
     const gy = grng() * SCENE.h;
-    const on = Math.sin((TAU * s * 4) / LOOP + i * 2.3);
-    if (on < 0.4 || gy > edge(gx, t) - 60) continue;
-    glints.moveTo(gx - 9, gy);
-    glints.lineTo(gx + 9, gy);
+    const life = mod((s * 4) / LOOP + i * 0.366, 1);
+    const reach = 9 * between(0, 0.12, life) * (1 - between(0.3, 0.42, life));
+    if (reach < 1 || gy > edge(gx, t) - 60) continue;
+    const x = gx + life * 90;
+    glints.moveTo(x - reach, gy);
+    glints.lineTo(x + reach, gy);
   }
   clear(P, glints, ALL, 4);
   stroke(P, glints, 4, { y: 0.8 });
