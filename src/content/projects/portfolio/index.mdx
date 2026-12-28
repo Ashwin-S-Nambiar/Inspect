@@ -2,7 +2,7 @@
 title: Portfolio
 dek: "The third version of my portfolio: one paragraph about me and a reel of things I built. No animation library, so the reel, the grid and the loading are all small bits of maths I can point at."
 date: 2026-10-05T22:30:00+05:30
-updated: 2026-12-27
+updated: 2026-12-28
 kind: project
 tags: [portfolio, react, motion]
 project:
@@ -126,19 +126,20 @@ They were two lines of text at first, with a card that opened when you hovered a
 
 A build is eight studs wide, and everything in it is measured in the same unit: 42 to a stud, so 336 across. One width sets the size of every brick, stud, line of text and movement, and a phone gets the same bricks as a desktop. They also stretch sideways so they line up with the text: a little on a laptop, by half at most on a phone or tablet. They don't get any taller for it, so the reel keeps its room.
 
-The opening is short. The small brick lifts off, flies to its new place and presses in, 840 ms in all, and the details rise from below in turn, 30 to 40 ms apart: the progress plate, then the poster and the episode, the rating, and the link. Each one stops a little short, waits, and then presses down, which is the part that makes it look like it clicks. If you press again halfway, every brick starts back from where it is rather than from where it was going.
+The opening is short. The small brick lifts off, flies to its new place and presses in, 840 ms in all, and the details rise from below in turn: the progress plate, then the upper half of the artwork, the episode and the rating, followed by the lower artwork brick whose studs click into the upper half to finish the print, and the link. The ground shadow fades while the pieces are in the air and comes back as they land. Closing runs the other way: the bottom row unclicks first, then the ones above it. Each piece stops a little short, waits, and then presses down, which is the part that makes it look like it clicks. If you press again halfway, every brick starts back from where it is rather than from where it was going.
 
 On a phone the two builds are stacked, so the small brick has to fly past the other build. For a while the details slid out like a drawer there instead, which was tidy and didn't feel like bricks. Now it's the same lift and press everywhere, and the brick in your hand is always the one on top.
 
 <Annotated
   src={listening}
-  alt="The two builds with the show open: Dexter: Resurrection, 18 of 20 episodes watched, a bar of small cells, its poster, the episode Rule Number One watched six hours ago, an IMDb rating of 9.0 and a link to Simkl, beside the closed song"
+  alt="The two builds with the show open: Dexter: Resurrection, 18 of 20 episodes watched, a bar of small cells, its poster split across two stacked bricks, the episode Rule Number One watched six hours ago, an IMDb rating of 9.0 and a link to Simkl, beside the closed song"
   caption="The Simkl build open, captured from the local build at 3x."
   marks={[
-    { x: 51.1, y: 14.3, w: 43.9, h: 24.9, note: 'The main brick grows from six studs to eight, and "last watched" changes to how far I am' },
-    { x: 51.1, y: 36.8, w: 43.9, h: 8.5, note: 'One cell per episode, 18 of 20 filled; past 40 episodes it becomes a solid bar' },
-    { x: 62.0, y: 40.7, w: 21.9, h: 24.9, note: 'The last episode and when I watched it' },
-    { x: 84.0, y: 60.9, w: 11.0, h: 24.9, note: 'The small brick that came off the end, with its arrow turned over' },
+    { x: 51.3, y: 12.9, w: 44.3, h: 25.6, note: 'The main brick grows from six studs to eight, and "last watched" changes to how far I am' },
+    { x: 51.3, y: 36.1, w: 44.3, h: 8.8, note: 'One cell per episode, 18 of 20 filled; past 40 episodes it becomes a solid bar' },
+    { x: 51.3, y: 40.1, w: 11.1, h: 46.5, note: 'The poster is printed across two stacked bricks, with the seam running through it' },
+    { x: 62.4, y: 40.1, w: 22.2, h: 25.6, note: 'The last episode and when I watched it' },
+    { x: 84.6, y: 61.0, w: 11.1, h: 25.6, note: 'The small brick that came off the end, with its arrow turned over' },
   ]}
 />
 
@@ -149,15 +150,15 @@ const spare = parent.clientHeight - base;
 const target = Math.max(0, Math.min(spare / 2, spare - grow));
 ```
 
-`spare / 2` is where the paragraph already is, so usually nothing above the bricks moves and only the closing line goes down. When the window is too short for that, `spare - grow` wins and the column rises by just enough to keep the closing line on screen.
+The bricks sit below the closing line at every size, and `spare / 2` is where the paragraph already is, so on a desktop nothing above the bricks moves when one opens. When the window is too short for that, `spare - grow` wins and the column rises by just enough to keep the open brick on screen.
 
-On a phone the bricks come last, in a slot that keeps its closed height, so an open one never moves the text or makes the page longer. It takes room from the reel instead. The reel follows on a spring, and its cards shrink to fit what's left.
+On a phone or tablet the bricks sit in a slot that keeps its closed height, so an open one never moves the text or makes the page longer. It takes room from the reel instead. The reel follows on a spring, and its cards shrink to fit what's left.
 
 Titles stay exactly as Spotify and Simkl send them, brackets and featured artists included. One that doesn't fit its brick fades at the edge, and scrolls when you hover it or open it.
 
 Simkl's history only keeps an anime's original title, so Bleach arrives as "Bleach: Sennen Kessen Hen - Kashin Tan". simkl-api looks up the English one, takes off the "season 17" Simkl adds to it, and splits what's left into show, subtitle and arc. Simkl lists a split season as its own entry, which is where "The Calamity" comes from. One Piece uses one continuing entry, so its episode title carries the story instead of an arc label.
 
-If nothing has played for a week, the song's brick goes. If one service is down, its brick goes, and if both are, there are none and the paragraph runs straight into the closing line.
+If nothing has played for a week, the song's brick goes. If one service is down, its brick goes, and if both are, the closing line ends the column on its own.
 
 ## Columns that know their heights
 
